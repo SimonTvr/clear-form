@@ -1,10 +1,10 @@
-import { useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { StatusBadge } from "./StatusBadge";
 import type { FieldDef } from "./form";
-import { fieldText, useT } from "./i18n";
+import { LangContext, fieldText, useT } from "./i18n";
 import { valueIsValid } from "./merge";
-import type { FieldState } from "./types";
+import type { FieldState, Lang } from "./types";
 
 interface Props {
   field: FieldDef;
@@ -26,55 +26,168 @@ function quickAnswers(field: FieldDef, value: string): string[] {
   return picks.map((k) => field.options![k].value);
 }
 
+// "1991-03-12" shown the way the reader writes dates (12 mars 1991, 1991년 3월 12일…).
+export function formatDate(value: string, lang: Lang): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(value));
+}
+
+// Day / month / year boxes instead of the browser date picker, whose format follows the
+// browser and not the page language. Korean puts the year first.
+function DateInput(props: { id: string; value: string; disabled: boolean; describedBy?: string; onChange: (v: string) => void }) {
+  const lang = useContext(LangContext);
+  const t = useT();
+  const iso = props.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const [parts, setParts] = useState({ d: "", m: "", y: "" });
+
+  // Follow the value when it changes from outside (the assistant fills it in, or the form restarts).
+  useEffect(() => {
+    if (iso) setParts({ y: iso[1], m: String(Number(iso[2])), d: String(Number(iso[3])) });
+    else if (props.value === "") setParts({ d: "", m: "", y: "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.value]);
+
+  function set(key: "d" | "m" | "y", v: string) {
+    const next = { ...parts, [key]: v.replace(/\D/g, "") };
+    setParts(next);
+    const complete = next.d && next.m && next.y.length === 4;
+    props.onChange(complete ? `${next.y}-${next.m.padStart(2, "0")}-${next.d.padStart(2, "0")}` : `${next.y}-${next.m}-${next.d}`.replace(/^--$/, ""));
+  }
+
+  const boxes = [
+    { key: "d" as const, label: t.day, size: 2 },
+    { key: "m" as const, label: t.month, size: 2 },
+    { key: "y" as const, label: t.year, size: 4 },
+  ];
+  if (lang === "ko") boxes.reverse();
+
+  return (
+    <div className="date">
+      {boxes.map((b, i) => (
+        <div key={b.key} className={`date__part date__part--${b.size}`}>
+          <label htmlFor={i === 0 ? props.id : `${props.id}-${b.key}`} className="t-body-sm muted">
+            {b.label}
+          </label>
+          <input
+            id={i === 0 ? props.id : `${props.id}-${b.key}`}
+            className="input t-body-md"
+            inputMode="numeric"
+            maxLength={b.size}
+            value={parts[b.key]}
+            disabled={props.disabled}
+            aria-describedby={props.describedBy}
+            onChange={(e) => set(b.key, e.target.value)}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function FieldCard({ field, state, showAssistant, onChange, onConfirm, onChoose, onUnlock, onAnswer }: Props) {
   const t = useT();
+  const lang = useContext(LangContext);
   const ft = fieldText(t, field);
   const inputRef = useRef<HTMLInputElement & HTMLSelectElement>(null);
+  const [open, setOpen] = useState(false); // an empty field opened by the person to type in it
   const inputId = `field-${field.id}`;
   const statusId = `${inputId}-status`;
-  const locked = state.status === "confirmed";
   const canConfirm = state.value !== "" && valueIsValid(field, state.value);
-  const status = showAssistant ? state.status : "empty";
+  const shownValue =
+    field.kind === "select" ? ft.option(state.value) : field.kind === "date" ? formatDate(state.value, lang) : state.value;
 
+  // Focus the box the person just opened.
+  useEffect(() => {
+    if (open) document.getElementById(inputId)?.focus();
+  }, [open, inputId]);
+
+  const label = (
+    <>
+      {ft.label}
+      {ft.hint && <span className="field__hint t-body-sm"> · {ft.hint}</span>}
+    </>
+  );
+
+  // Compact rows: nothing to read yet, or nothing left to do. Keeps the eye on the fields that need work.
+  if (showAssistant && state.status === "confirmed") {
+    return (
+      <div className="field field--row field--confirmed" id={`card-${field.id}`}>
+        <span className="field__rowlabel t-label-md">{ft.label}</span>
+        <span className="field__rowvalue t-body-md">{shownValue}</span>
+        <StatusBadge status="confirmed" id={statusId} />
+        <button type="button" className="btn btn--secondary btn--sm t-label-sm" onClick={onUnlock} aria-label={`${t.change} · ${ft.label}`}>
+          {t.change}
+        </button>
+      </div>
+    );
+  }
+  if (showAssistant && state.status === "empty" && !open) {
+    return (
+      <div className="field field--row field--empty" id={`card-${field.id}`}>
+        <span className="field__rowlabel t-label-md">{label}</span>
+        <span className="field__rowvalue t-body-sm muted">{t.status.empty}</span>
+        <button type="button" className="btn btn--secondary btn--sm t-label-sm" onClick={() => setOpen(true)} aria-label={`${t.fillIn} · ${ft.label}`}>
+          <Icon name="pencil" />
+          {t.fillIn}
+        </button>
+      </div>
+    );
+  }
+
+  const status = showAssistant ? state.status : "empty";
+  const describedBy = showAssistant ? statusId : undefined;
   const common = {
     id: inputId,
     ref: inputRef,
     value: state.value,
-    disabled: locked,
-    "aria-describedby": showAssistant ? statusId : undefined,
+    disabled: false,
+    "aria-describedby": describedBy,
     className: "input t-body-md",
   };
 
-  const action = !showAssistant || state.status === "empty" ? null : locked ? (
-    <button type="button" className="btn btn--secondary btn--sm t-label-sm" onClick={onUnlock}>
-      {t.change}
-    </button>
-  ) : (
-    <button
-      type="button"
-      className="btn btn--primary t-label-md"
-      disabled={!canConfirm}
-      onClick={onConfirm}
-      aria-label={t.confirmField(ft.label)}
-    >
-      <Icon name="check" />
-      {state.status === "uncertain" ? t.yesRight : t.confirm}
-    </button>
+  const action =
+    !showAssistant || state.status === "empty" ? null : (
+      <button
+        type="button"
+        className="btn btn--primary t-label-md"
+        disabled={!canConfirm}
+        onClick={onConfirm}
+        aria-label={t.confirmField(ft.label)}
+      >
+        <Icon name="check" />
+        {state.status === "uncertain" ? t.yesRight : t.confirm}
+      </button>
+    );
+
+  const source = state.quote && state.status !== "edited" && (
+    <p className="field__source">
+      <span className="t-label-xs field__kicker">{t.fromYou}</span>
+      <span className="t-quote-sm">“{state.quote}”</span>
+      {field.kind === "select" && state.value && <span className="t-body-sm field__mapped">→ {ft.option(state.value)}</span>}
+    </p>
   );
+  const asking = showAssistant && state.status === "uncertain" && !!state.question;
 
   return (
-    <div className={`field field--${status}`}>
+    <div className={`field field--${status}`} id={`card-${field.id}`}>
       <div className="field__body">
         <div className="field__head">
-          <label htmlFor={inputId} className="t-label-md">
-            {ft.label}
-            {ft.hint && <span className="field__hint t-body-sm"> · {ft.hint}</span>}
-          </label>
+          {field.kind === "date" ? (
+            <span className="t-label-md" id={`${inputId}-label`}>{label}</span>
+          ) : (
+            <label htmlFor={inputId} className="t-label-md">
+              {label}
+            </label>
+          )}
           {showAssistant && <StatusBadge status={state.status} id={statusId} />}
         </div>
 
         <div className="field__control">
-          {field.kind === "select" ? (
+          {field.kind === "date" ? (
+            <div role="group" aria-labelledby={`${inputId}-label`}>
+              <DateInput id={inputId} value={state.value} disabled={false} describedBy={describedBy} onChange={onChange} />
+            </div>
+          ) : field.kind === "select" ? (
             <select {...common} onChange={(e) => onChange(e.target.value)}>
               <option value="">{t.choose}</option>
               {field.options!.map((o) => (
@@ -91,68 +204,46 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
               onChange={(e) => onChange(e.target.value)}
             />
           )}
-          {locked && (
-            <span className="field__lock">
-              <Icon name="lock" />
-            </span>
-          )}
         </div>
 
         {showAssistant && state.status === "edited" && state.aiValue && state.aiValue !== state.value && (
           <p className="field__note t-body-sm">
-            {t.youChanged(field.kind === "select" ? ft.option(state.aiValue) : state.aiValue)}
+            {t.youChanged(field.kind === "select" ? ft.option(state.aiValue) : field.kind === "date" ? formatDate(state.aiValue, lang) : state.aiValue)}
           </p>
         )}
-        {showAssistant && (state.status !== "uncertain" || !state.question) && (state.quote || action) && (
+
+        {showAssistant && !asking && (source || action) && (
           <div className="field__foot">
-            {state.quote && state.status !== "edited" ? (
-              <p className="field__source">
-                <span className="t-label-xs field__kicker">{t.fromYou}</span>
-                <span className="t-quote-sm">“{state.quote}”</span>
-                {field.kind === "select" && state.value && (
-                  <span className="t-body-sm field__mapped">→ {ft.option(state.value)}</span>
-                )}
-              </p>
-            ) : (
-              <span />
-            )}
+            {source || <span />}
             {action}
           </div>
         )}
-        {showAssistant && state.status === "uncertain" && state.question && state.quote && (
-          <p className="field__source">
-            <span className="t-label-xs field__kicker">{t.fromYou}</span>
-            <span className="t-quote-sm">“{state.quote}”</span>
-            {field.kind === "select" && state.value && (
-              <span className="t-body-sm field__mapped">→ {ft.option(state.value)}</span>
-            )}
-          </p>
-        )}
 
-
-        {showAssistant && state.status === "uncertain" && state.question && (
-          <div className="field__question">
-            <p className="t-body-md">{state.question}</p>
-            <div className="chips">
-              {quickAnswers(field, state.value).map((v) => (
-                <button key={v} type="button" className="chip t-label-sm" onClick={() => onChoose(v)}>
-                  {ft.option(v)}
-                </button>
-              ))}
-              {field.options ? (
-                <button type="button" className="chip chip--ghost t-label-sm" onClick={() => inputRef.current?.focus()}>
-                  {t.other}
-                </button>
-              ) : (
-                <button type="button" className="chip chip--ghost t-label-sm" onClick={onAnswer}>
-                  {t.answerInChat}
-                </button>
-              )}
+        {asking && (
+          <>
+            {source}
+            <div className="field__question">
+              <p className="t-body-md">{state.question}</p>
+              <div className="chips">
+                {quickAnswers(field, state.value).map((v) => (
+                  <button key={v} type="button" className="chip t-label-sm" onClick={() => onChoose(v)}>
+                    {ft.option(v)}
+                  </button>
+                ))}
+                {field.options ? (
+                  <button type="button" className="chip chip--ghost t-label-sm" onClick={() => inputRef.current?.focus()}>
+                    {t.other}
+                  </button>
+                ) : (
+                  <button type="button" className="chip chip--ghost t-label-sm" onClick={onAnswer}>
+                    {t.answerInChat}
+                  </button>
+                )}
+              </div>
+              <div className="field__actions">{action}</div>
             </div>
-            <div className="field__actions">{action}</div>
-          </div>
+          </>
         )}
-
       </div>
     </div>
   );

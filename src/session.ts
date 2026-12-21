@@ -11,6 +11,7 @@ export interface SessionLog {
   aiProposalsKept: number; // confirmed exactly as the AI proposed
   aiProposalsCorrected: number; // AI proposed something, the person changed it
   uncertainFlagsShown: number;
+  bulkConfirmed: number; // answers confirmed through "Review the green answers"
   confidence?: number; // 1-7, asked after submitting
   values: Record<string, string>;
 }
@@ -24,6 +25,7 @@ export function newLog(mode: SessionLog["mode"]): SessionLog {
     aiProposalsKept: 0,
     aiProposalsCorrected: 0,
     uncertainFlagsShown: 0,
+    bulkConfirmed: 0,
     values: {},
   };
 }

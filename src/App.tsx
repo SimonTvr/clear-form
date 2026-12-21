@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Chat, type Source } from "./Chat";
-import { FieldCard } from "./FieldCard";
+import { FieldCard, formatDate } from "./FieldCard";
+import { Icon } from "./Icon";
 import { FIELDS } from "./form";
 import { LangContext, STRINGS, fieldText, useT } from "./i18n";
 import { emptyField, mergeProposals, valueIsValid, type Proposal } from "./merge";
 import { downloadLog, newLog, type SessionLog } from "./session";
-import { StatusBadge } from "./StatusBadge";
 import type { ChatMessage, FieldState, Lang } from "./types";
 
 // ?mode=plain shows the form alone: the baseline for user tests.
@@ -56,7 +56,7 @@ function TopBar({ lang, onLang, assistant }: { lang: Lang; onLang: (l: Lang) => 
   );
 }
 
-function Progress({ fields }: { fields: Record<string, FieldState> }) {
+function Progress({ fields, onNext }: { fields: Record<string, FieldState>; onNext: () => void }) {
   const t = useT();
   const confirmed = FIELDS.filter((f) => fields[f.id].status === "confirmed").length;
   const toCheck = FIELDS.filter((f) => fields[f.id].status === "uncertain").length;
@@ -71,7 +71,27 @@ function Progress({ fields }: { fields: Record<string, FieldState> }) {
           <span key={f.id} className={`seg seg--${fields[f.id].status}`} />
         ))}
       </div>
+      {toCheck > 0 && (
+        <button type="button" className="btn btn--check t-label-sm" onClick={onNext}>
+          <Icon name="question" />
+          {t.nextToCheck}
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
     </div>
+  );
+}
+
+// A plain-text key: it explains the colours without looking like buttons.
+function Legend() {
+  const t = useT();
+  return (
+    <p className="legend t-body-sm">
+      <span className="muted">{t.legendLabel}</span>
+      <span className="legend__item legend__item--confident"><Icon name="dot" />{t.status.confident}</span>
+      <span className="legend__item legend__item--uncertain"><Icon name="question" />{t.status.uncertain}</span>
+      <span className="legend__item legend__item--confirmed"><Icon name="check" />{t.status.confirmed}</span>
+    </p>
   );
 }
 
@@ -87,6 +107,9 @@ export default function App() {
   const [done, setDone] = useState(false);
   const [tab, setTab] = useState<"chat" | "form">("chat"); // mobile only
   const chatInput = useRef<HTMLTextAreaElement>(null);
+  const reviewDialog = useRef<HTMLDialogElement>(null);
+  const [reviewPicks, setReviewPicks] = useState<string[]>([]);
+  const nextIndex = useRef(0);
 
   const assistant = MODE === "assistant";
   const t = STRINGS[lang];
@@ -96,6 +119,11 @@ export default function App() {
     return s.quote && s.status !== "edited" ? [{ quote: s.quote, status: s.status }] : [];
   });
   const toCheck = FIELDS.filter((f) => fields[f.id].status === "uncertain").length;
+  // Green answers the person can review together, still one by one, in a single dialog.
+  const greens = FIELDS.filter((f) => fields[f.id].status === "confident" && valueIsValid(f, fields[f.id].value));
+  const lastReply = [...messages].reverse().find((m) => m.role === "assistant");
+  const shown = (f: (typeof FIELDS)[number]) =>
+    f.kind === "select" ? fieldText(t, f).option(fields[f.id].value) : f.kind === "date" ? formatDate(fields[f.id].value, lang) : fields[f.id].value;
 
   // In assistant mode every field must be confirmed; in plain mode, filled and valid.
   const pending = FIELDS.filter((f) => {
@@ -105,6 +133,34 @@ export default function App() {
 
   function update(id: string, patch: Partial<FieldState>) {
     setFields((all) => ({ ...all, [id]: { ...all[id], ...patch } }));
+  }
+
+  // Jump to the next answer to check, in form order, wrapping around.
+  function goToNextCheck() {
+    const ids = FIELDS.filter((f) => fields[f.id].status === "uncertain").map((f) => f.id);
+    if (!ids.length) return;
+    const id = ids[nextIndex.current % ids.length];
+    nextIndex.current += 1;
+    setTab("form");
+    setTimeout(() => {
+      document.getElementById(`card-${id}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      document.getElementById(`field-${id}`)?.focus({ preventScroll: true });
+    }, 0);
+  }
+
+  function openReview() {
+    setReviewPicks(greens.map((f) => f.id));
+    reviewDialog.current?.showModal();
+  }
+
+  function confirmReviewed() {
+    setFields((all) => {
+      const next = { ...all };
+      for (const id of reviewPicks) next[id] = { ...next[id], status: "confirmed", question: null };
+      return next;
+    });
+    setLog((l) => ({ ...l, bulkConfirmed: l.bulkConfirmed + reviewPicks.length }));
+    reviewDialog.current?.close();
   }
 
   async function send(text: string) {
@@ -190,9 +246,7 @@ export default function App() {
             {FIELDS.map((f) => (
               <div key={f.id}>
                 <dt className="t-body-sm muted">{fieldText(t, f).label}</dt>
-                <dd className="t-label-md">
-                  {f.kind === "select" ? fieldText(t, f).option(fields[f.id].value) : fields[f.id].value}
-                </dd>
+                <dd className="t-label-md">{shown(f)}</dd>
               </div>
             ))}
           </dl>
@@ -254,6 +308,13 @@ export default function App() {
             lang={lang}
             onSend={send}
             onVoiceUsed={() => setLog((l) => (l.voiceUsed ? l : { ...l, voiceUsed: true }))}
+            after={
+              lastReply && !busy ? (
+                <button type="button" className="btn btn--secondary t-label-sm mobile-only" onClick={() => setTab("form")}>
+                  {t.seeForm(toCheck)} <span aria-hidden="true">→</span>
+                </button>
+              ) : null
+            }
           />
         )}
 
@@ -265,12 +326,24 @@ export default function App() {
             </h1>
             {assistant ? (
               <>
-                <Progress fields={fields} />
-                <div className="legend">
-                  <StatusBadge status="confident" />
-                  <StatusBadge status="uncertain" />
-                  <StatusBadge status="confirmed" />
-                </div>
+                <Progress fields={fields} onNext={goToNextCheck} />
+                <Legend />
+                {lastReply && (
+                  <div className="context mobile-only">
+                    <p className="t-label-xs muted">{t.lastMessage}</p>
+                    <p className="t-body-sm context__text">{lastReply.text}</p>
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm t-label-sm"
+                      onClick={() => {
+                        setTab("chat");
+                        setTimeout(() => chatInput.current?.focus(), 0);
+                      }}
+                    >
+                      {t.reply}
+                    </button>
+                  </div>
+                )}
               </>
             ) : (
               <p className="t-body-md muted">{t.plainIntro}</p>
@@ -310,11 +383,54 @@ export default function App() {
                     ? t.pendingAssistant(pending.length, FIELDS.length)
                     : t.pendingPlain(pending.length, FIELDS.length)}
               </p>
-              <button type="submit" className="btn btn--primary t-label-md" disabled={pending.length > 0}>
-                {t.submit}
-              </button>
+              <div className="submitbar__actions">
+                {assistant && greens.length > 1 && (
+                  <button type="button" className="btn btn--secondary t-label-md" onClick={openReview}>
+                    <Icon name="check" />
+                    {t.reviewGreen(greens.length)}
+                  </button>
+                )}
+                <button type="submit" className="btn btn--primary t-label-md" disabled={pending.length > 0}>
+                  {t.submit}
+                </button>
+              </div>
             </div>
           </form>
+
+          {/* Bulk confirmation still shows every answer and its source: the person reviews, then confirms. */}
+          <dialog ref={reviewDialog} className="review" aria-labelledby="review-title">
+            <h2 id="review-title" className="t-heading-sm">{t.reviewTitle}</h2>
+            <p className="t-body-sm muted">{t.reviewIntro}</p>
+            <ul className="review__list">
+              {FIELDS.filter((f) => reviewPicks.includes(f.id) || greens.includes(f)).map((f) => (
+                <li key={f.id}>
+                  <label className="review__item">
+                    <input
+                      type="checkbox"
+                      checked={reviewPicks.includes(f.id)}
+                      onChange={(e) =>
+                        setReviewPicks((p) => (e.target.checked ? [...p, f.id] : p.filter((id) => id !== f.id)))
+                      }
+                    />
+                    <span className="review__text">
+                      <span className="t-body-sm muted">{fieldText(t, f).label}</span>
+                      <span className="t-label-md">{shown(f)}</span>
+                      {fields[f.id].quote && <span className="t-quote-sm muted">“{fields[f.id].quote}”</span>}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="review__actions">
+              <button type="button" className="btn btn--secondary t-label-md" onClick={() => reviewDialog.current?.close()}>
+                {t.cancel}
+              </button>
+              <button type="button" className="btn btn--primary t-label-md" disabled={!reviewPicks.length} onClick={confirmReviewed}>
+                <Icon name="check" />
+                {t.confirmSelected(reviewPicks.length)}
+              </button>
+            </div>
+          </dialog>
         </section>
       </main>
     </LangContext.Provider>

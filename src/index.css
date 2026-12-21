@@ -80,8 +80,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Form ---------- */
 .form { background: var(--cf-bg-surface); border: 1px solid var(--cf-border-default); border-radius: var(--cf-radius-xl); }
 .form__head { padding: var(--cf-space-2xl) var(--cf-space-2xl) var(--cf-space-xl); display: grid; gap: var(--cf-space-md); border-bottom: 1px solid var(--cf-border-default); }
-.legend { display: flex; flex-wrap: wrap; gap: var(--cf-space-sm); }
-.progress { display: grid; gap: 6px; max-width: 420px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--cf-space-lg); color: var(--cf-text-default); }
+.legend__item { display: inline-flex; align-items: center; gap: 6px; }
+.legend__item--confident svg { color: var(--cf-status-confident-border); }
+.legend__item--uncertain svg { color: var(--cf-status-uncertain-fg); }
+.legend__item--confirmed svg { color: var(--cf-text-default); }
+.progress { display: grid; gap: 6px; max-width: 420px; justify-items: start; }
+.progress__text, .progress__track { justify-self: stretch; }
+.btn--check { margin-top: 6px; min-height: 36px; padding: 6px 12px; background: var(--cf-status-uncertain-bg); color: var(--cf-status-uncertain-fg); border-color: var(--cf-status-uncertain-border); }
+.btn--check:hover { border-color: var(--cf-status-uncertain-fg); }
 .progress__text { display: flex; justify-content: space-between; }
 .progress__check { color: var(--cf-status-uncertain-fg); }
 .progress__track { display: flex; gap: 2px; }
@@ -107,8 +114,8 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 select.input:disabled { background-image: none; }
 .field__lock { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--cf-text-muted); display: flex; }
 .field__source { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.field__kicker { color: var(--cf-text-muted); }
-.field__mapped { color: var(--cf-text-muted); }
+.field__kicker { color: var(--cf-gray-800); }
+.field__mapped { color: var(--cf-gray-800); }
 .field__note { color: var(--cf-status-edited-fg); }
 .field__question { display: grid; gap: 10px; padding: var(--cf-space-md); border-radius: var(--cf-radius-md); background: var(--cf-bg-surface); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--cf-space-sm); }
@@ -118,6 +125,36 @@ select.input:disabled { background-image: none; }
 .field__actions { display: flex; justify-content: flex-end; }
 .field__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--cf-space-md); min-height: 36px; }
 .btn--sm { min-height: 36px; padding: 6px 12px; }
+
+/* Compact rows: empty and confirmed fields take one line. */
+.field--row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto auto; align-items: center; gap: var(--cf-space-md); padding: 10px var(--cf-space-md) 10px var(--cf-space-lg); }
+.field--row.field--empty { background: var(--cf-bg-subtle); border-style: dashed; }
+.field--row.field--empty .field__rowvalue { grid-column: span 2; }
+.field__rowvalue { overflow-wrap: anywhere; }
+
+/* Date: three boxes, labelled. */
+.date { display: flex; gap: var(--cf-space-md); }
+.date__part { display: grid; gap: 4px; }
+.date__part--2 { width: 72px; }
+.date__part--4 { width: 104px; }
+
+/* Review dialog for green answers. */
+.review { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 64px); padding: var(--cf-space-2xl); border: 0; border-radius: var(--cf-radius-xl); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25); }
+.review[open] { display: grid; gap: var(--cf-space-md); }
+.review::backdrop { background: rgba(26, 26, 26, 0.45); }
+.review__list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--cf-border-default); overflow: auto; }
+.review__list li { border-bottom: 1px solid var(--cf-border-default); }
+.review__item { display: flex; gap: var(--cf-space-md); align-items: flex-start; padding: var(--cf-space-md) 0; cursor: pointer; }
+.review__item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--cf-action-primary); flex: none; }
+.review__text { display: grid; gap: 2px; }
+.review__actions { display: flex; justify-content: flex-end; gap: var(--cf-space-sm); }
+.submitbar__actions { display: flex; gap: var(--cf-space-sm); flex-wrap: wrap; justify-content: flex-end; }
+
+/* Mobile-only helpers that keep the conversation and the form connected. */
+.mobile-only { display: none !important; }
+.chat__after { list-style: none; }
+.context { display: grid; gap: var(--cf-space-sm); justify-items: start; padding: var(--cf-space-md); border-radius: var(--cf-radius-md); background: var(--cf-bg-subtle); }
+.context__text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 .submitbar { position: sticky; bottom: 0; margin: var(--cf-space-md) calc(-1 * var(--cf-space-2xl)) 0; padding: var(--cf-space-lg) var(--cf-space-2xl); display: flex; justify-content: space-between; align-items: center; gap: var(--cf-space-lg); background: var(--cf-bg-surface); border-top: 1px solid var(--cf-border-default); border-radius: 0 0 var(--cf-radius-xl) var(--cf-radius-xl); }
 
@@ -151,6 +188,16 @@ select.input:disabled { background-image: none; }
   .form__head .t-heading-lg { font-size: 24px; line-height: 32px; }
   .form__fields { padding: var(--cf-space-lg) var(--cf-space-lg) 0; }
   .submitbar { margin: var(--cf-space-md) calc(-1 * var(--cf-space-lg)) 0; padding: var(--cf-space-md) var(--cf-space-lg); border-radius: 0; flex-direction: column; align-items: stretch; }
+  .mobile-only { display: revert !important; }
+  .context.mobile-only { display: grid !important; }
+  .field--row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .field--row .field__rowvalue { grid-column: 1; grid-row: 2; }
+  .field--row.field--empty .field__rowvalue { grid-column: 1; }
+  .field--row .badge { grid-column: 2; grid-row: 1; justify-self: end; }
+  .field--row .btn { grid-column: 2; grid-row: 2; justify-self: end; }
+  .field--row.field--empty .btn { grid-row: 1 / span 2; }
+  .submitbar__actions { flex-direction: column; align-items: stretch; }
+  .review { padding: var(--cf-space-xl) var(--cf-space-lg); }
   .done { margin: 0; border: 0; border-radius: 0; padding: var(--cf-space-xl) var(--cf-space-lg); }
 }
 

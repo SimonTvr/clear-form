@@ -17,6 +17,7 @@ interface Props {
   lang: Lang;
   onSend: (text: string) => void;
   onVoiceUsed: () => void;
+  after?: React.ReactNode; // shown under the last message (mobile: a way to the form)
 }
 
 // Splits a message into plain text and the phrases the form relies on.
@@ -47,7 +48,7 @@ function highlight(text: string, sources: Source[]) {
 }
 
 export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
-  { messages, sources, busy, error, lang, onSend, onVoiceUsed },
+  { messages, sources, busy, error, lang, onSend, onVoiceUsed, after },
   inputRef,
 ) {
   const t = useT();
@@ -90,6 +91,7 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
             {t.thinking}
           </li>
         )}
+        {after && <li className="chat__after">{after}</li>}
       </ol>
 
       <div aria-live="polite" className="visually-hidden">
