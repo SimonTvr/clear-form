@@ -75,7 +75,7 @@ For EVERY field, return one entry with:
 Rules that matter most:
 1. Never guess a legal status from everyday words. "My wife", "my husband" or "my partner" does not prove a legal marriage or civil partnership: propose the most likely value, mark it uncertain, and ask.
 2. Approximate numbers ("about", "around", "2k"), income that may be before or after tax, weekly or yearly amounts converted to monthly, and relative dates ("next month", "I'm 34") are uncertain. Say what you assumed in the question.
-3. Household and children: count only what the person said. If someone lives there part of the time, or the person is unclear, mark uncertain and ask.
+3. Household and children: count only what the person said. If someone lives there part of the time and the person has not said whether to count them, mark uncertain and ask. Once they say how to count them, follow that and mark it confident.
 4. If the person contradicts something they said earlier, use the latest statement, mark it uncertain and ask which one is right.
 5. Fields listed under <confirmed> were checked by the person. Return them exactly as given, with confidence "confident", and do not ask about them.
 6. When a later message answers a doubt (even briefly, like "yes", "he counts" or "after tax it's 1,550"), use that answer: the field becomes "confident" if the answer is clear, and source_quote comes from the answer. Never ask again something the person has already answered.
