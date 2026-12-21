@@ -1,11 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Chat, type Source } from "./Chat";
 import { FieldCard } from "./FieldCard";
-import { FIELDS, FORM_AGENCY, FORM_TITLE, optionLabel } from "./form";
+import { FIELDS } from "./form";
+import { LangContext, STRINGS, fieldText, useT } from "./i18n";
 import { emptyField, mergeProposals, valueIsValid, type Proposal } from "./merge";
 import { downloadLog, newLog, type SessionLog } from "./session";
 import { StatusBadge } from "./StatusBadge";
-import { GREETING, type ChatMessage, type FieldState, type Lang } from "./types";
+import type { ChatMessage, FieldState, Lang } from "./types";
 
 // ?mode=plain shows the form alone: the baseline for user tests.
 const MODE: SessionLog["mode"] =
@@ -20,18 +21,19 @@ const LANGS: { id: Lang; label: string }[] = [
 ];
 
 function TopBar({ lang, onLang, assistant }: { lang: Lang; onLang: (l: Lang) => void; assistant: boolean }) {
+  const t = useT();
   return (
     <header className="topbar">
-      <p className="topbar__banner t-label-xs">Demo service · fictional form · nothing is sent</p>
+      <p className="topbar__banner t-label-xs">{t.banner}</p>
       <div className="topbar__nav">
         <div className="brand">
           <span className="brand__dot" aria-hidden="true" />
           <span className="t-heading-sm">Clear Form</span>
-          <span className="brand__service t-body-sm">for {FORM_AGENCY}</span>
+          <span className="brand__service t-body-sm">{t.forAgency}</span>
         </div>
         <div className="topbar__right">
-          {assistant && (
-            <div className="segmented" role="group" aria-label="Language for voice input">
+          {(
+            <div className="segmented" role="group" aria-label={t.languageGroup}>
               {LANGS.map((l) => (
                 <button
                   key={l.id}
@@ -46,7 +48,7 @@ function TopBar({ lang, onLang, assistant }: { lang: Lang; onLang: (l: Lang) => 
             </div>
           )}
           <a className="t-label-sm link" href={assistant ? "?mode=plain" : "?"}>
-            {assistant ? "Form only" : "Assistant version"}
+            {assistant ? t.formOnly : t.assistantVersion}
           </a>
         </div>
       </div>
@@ -55,15 +57,14 @@ function TopBar({ lang, onLang, assistant }: { lang: Lang; onLang: (l: Lang) => 
 }
 
 function Progress({ fields }: { fields: Record<string, FieldState> }) {
+  const t = useT();
   const confirmed = FIELDS.filter((f) => fields[f.id].status === "confirmed").length;
   const toCheck = FIELDS.filter((f) => fields[f.id].status === "uncertain").length;
   return (
     <div className="progress">
       <div className="progress__text">
-        <span className="t-label-sm">
-          {confirmed} of {FIELDS.length} confirmed
-        </span>
-        {toCheck > 0 && <span className="t-label-sm progress__check">{toCheck} to check</span>}
+        <span className="t-label-sm">{t.confirmedCount(confirmed, FIELDS.length)}</span>
+        {toCheck > 0 && <span className="t-label-sm progress__check">{t.toCheck(toCheck)}</span>}
       </div>
       <div className="progress__track" aria-hidden="true">
         {FIELDS.map((f) => (
@@ -77,6 +78,8 @@ function Progress({ fields }: { fields: Record<string, FieldState> }) {
 export default function App() {
   const [fields, setFields] = useState<Record<string, FieldState>>(initialFields);
   const [lang, setLang] = useState<Lang>("en");
+  // Screen readers pick their voice from <html lang>, so keep it in sync with the UI language.
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +89,8 @@ export default function App() {
   const chatInput = useRef<HTMLTextAreaElement>(null);
 
   const assistant = MODE === "assistant";
-  const shownMessages: ChatMessage[] = [{ role: "assistant", text: GREETING[lang] }, ...messages];
+  const t = STRINGS[lang];
+  const shownMessages: ChatMessage[] = [{ role: "assistant", text: t.greeting }, ...messages];
   const sources: Source[] = FIELDS.flatMap((f) => {
     const s = fields[f.id];
     return s.quote && s.status !== "edited" ? [{ quote: s.quote, status: s.status }] : [];
@@ -121,14 +125,14 @@ export default function App() {
       const res = await fetch("/api/fill", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history, confirmed, today: new Date().toISOString().slice(0, 10) }),
+        body: JSON.stringify({ messages: history, confirmed, lang, today: new Date().toISOString().slice(0, 10) }),
       });
       if (!res.ok) throw new Error(String(res.status));
       const data: { reply: string; fields: Proposal[] } = await res.json();
       const userText = history.filter((m) => m.role === "user").map((m) => m.text).join("\n");
 
       setFields((cur) => {
-        const next = mergeProposals(cur, data.fields, userText);
+        const next = mergeProposals(cur, data.fields, userText, t);
         const newFlags = FIELDS.filter(
           (f) => next[f.id].status === "uncertain" && cur[f.id].status !== "uncertain",
         ).length;
@@ -137,7 +141,7 @@ export default function App() {
       });
       setMessages([...history, { role: "assistant", text: data.reply }]);
     } catch {
-      setError("The assistant is not answering right now. Your message is kept, and you can fill in the form by hand.");
+      setError(t.error);
     } finally {
       setBusy(false);
     }
@@ -176,26 +180,26 @@ export default function App() {
 
   if (done) {
     return (
-      <>
+      <LangContext.Provider value={lang}>
         <TopBar lang={lang} onLang={setLang} assistant={assistant} />
         <main className="done">
-          <p className="t-label-xs accent">Review</p>
-          <h1 className="t-heading-lg">Nothing has been sent</h1>
-          <p className="t-body-lg muted">This is a demo with a fictional form. Here is what you would have submitted.</p>
+          <p className="t-label-xs accent">{t.review}</p>
+          <h1 className="t-heading-lg">{t.nothingSent}</h1>
+          <p className="t-body-lg muted">{t.doneIntro}</p>
           <dl className="done__summary">
             {FIELDS.map((f) => (
               <div key={f.id}>
-                <dt className="t-body-sm muted">{f.label}</dt>
+                <dt className="t-body-sm muted">{fieldText(t, f).label}</dt>
                 <dd className="t-label-md">
-                  {f.kind === "select" ? optionLabel(f, fields[f.id].value) : fields[f.id].value}
+                  {f.kind === "select" ? fieldText(t, f).option(fields[f.id].value) : fields[f.id].value}
                 </dd>
               </div>
             ))}
           </dl>
           <fieldset className="done__confidence">
-            <legend className="t-label-md">How confident are you that this form is correct?</legend>
+            <legend className="t-label-md">{t.confidenceQ}</legend>
             <div className="scale">
-              <span className="t-body-sm muted" aria-hidden="true">Not at all</span>
+              <span className="t-body-sm muted" aria-hidden="true">{t.notAtAll}</span>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <label key={n} className={`scale__chip t-label-sm ${log.confidence === n ? "is-on" : ""}`}>
                   <input
@@ -208,33 +212,33 @@ export default function App() {
                   {n}
                 </label>
               ))}
-              <span className="t-body-sm muted" aria-hidden="true">Completely</span>
+              <span className="t-body-sm muted" aria-hidden="true">{t.completely}</span>
             </div>
           </fieldset>
           <div className="done__actions">
             <button type="button" className="btn btn--primary t-label-md" disabled={!log.confidence} onClick={() => downloadLog(log)}>
-              Save test results
+              {t.saveResults}
             </button>
             <button type="button" className="btn btn--secondary t-label-md" onClick={restart}>
-              Start over
+              {t.startOver}
             </button>
           </div>
         </main>
-      </>
+      </LangContext.Provider>
     );
   }
 
   return (
-    <>
+    <LangContext.Provider value={lang}>
       <TopBar lang={lang} onLang={setLang} assistant={assistant} />
 
       {assistant && (
         <div className="tabs" role="tablist" aria-label="View">
           <button role="tab" aria-selected={tab === "chat"} className="t-label-md" onClick={() => setTab("chat")}>
-            Conversation
+            {t.tabChat}
           </button>
           <button role="tab" aria-selected={tab === "form"} className="t-label-md" onClick={() => setTab("form")}>
-            Form{toCheck > 0 && <span className="tabs__count">{toCheck} to check</span>}
+            {t.tabForm}{toCheck > 0 && <span className="tabs__count">{t.toCheck(toCheck)}</span>}
           </button>
         </div>
       )}
@@ -255,9 +259,9 @@ export default function App() {
 
         <section className="form" aria-labelledby="form-title">
           <header className="form__head">
-            <p className="t-label-xs muted">{FORM_AGENCY}</p>
+            <p className="t-label-xs muted">{t.agency}</p>
             <h1 id="form-title" className="t-heading-lg">
-              {FORM_TITLE}
+              {t.formTitle}
             </h1>
             {assistant ? (
               <>
@@ -269,7 +273,7 @@ export default function App() {
                 </div>
               </>
             ) : (
-              <p className="t-body-md muted">Fill in every field, then submit.</p>
+              <p className="t-body-md muted">{t.plainIntro}</p>
             )}
           </header>
 
@@ -301,18 +305,18 @@ export default function App() {
             <div className="submitbar">
               <p className="t-body-sm" aria-live="polite">
                 {pending.length === 0
-                  ? "Everything is checked. You can submit."
+                  ? t.allChecked
                   : assistant
-                    ? `${pending.length} of ${FIELDS.length} answers still need your confirmation.`
-                    : `${pending.length} of ${FIELDS.length} fields are still empty or invalid.`}
+                    ? t.pendingAssistant(pending.length, FIELDS.length)
+                    : t.pendingPlain(pending.length, FIELDS.length)}
               </p>
               <button type="submit" className="btn btn--primary t-label-md" disabled={pending.length > 0}>
-                Submit application
+                {t.submit}
               </button>
             </div>
           </form>
         </section>
       </main>
-    </>
+    </LangContext.Provider>
   );
 }

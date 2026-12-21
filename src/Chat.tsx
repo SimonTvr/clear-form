@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { SPEECH_LANG, type ChatMessage, type Lang, type Status } from "./types";
 import { useSpeech } from "./useSpeech";
+import { useT } from "./i18n";
 
 export interface Source {
   quote: string;
@@ -49,6 +50,7 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
   { messages, sources, busy, error, lang, onSend, onVoiceUsed },
   inputRef,
 ) {
+  const t = useT();
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLOListElement>(null);
   const speech = useSpeech(SPEECH_LANG[lang], (text) => {
@@ -72,26 +74,26 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
   return (
     <section className="chat" aria-label="Conversation with the assistant">
       <header className="chat__head">
-        <h2 className="t-heading-sm">Tell me about your situation</h2>
-        <p className="t-body-sm muted">In your own words, by text or voice. I fill in the form; you check every answer.</p>
+        <h2 className="t-heading-sm">{t.chatTitle}</h2>
+        <p className="t-body-sm muted">{t.chatIntro}</p>
       </header>
 
       <ol className="chat__list" ref={listRef}>
         {messages.map((m, i) => (
           <li key={i} className={`bubble bubble--${m.role} t-body-md`}>
-            <span className="visually-hidden">{m.role === "user" ? "You: " : "Assistant: "}</span>
+            <span className="visually-hidden">{m.role === "user" ? t.you : t.assistantSays}</span>
             {m.role === "user" ? highlight(m.text, sources) : m.text}
           </li>
         ))}
         {busy && (
           <li className="bubble bubble--thinking t-quote-sm" aria-hidden="true">
-            Reading what you said…
+            {t.thinking}
           </li>
         )}
       </ol>
 
       <div aria-live="polite" className="visually-hidden">
-        {busy ? "Updating the form" : ""}
+        {busy ? t.updating : ""}
       </div>
 
       <div className="chat__foot">
@@ -103,7 +105,7 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
         )}
         <form className={`composer ${speech.listening ? "composer--listening" : ""}`} onSubmit={submit}>
           <label htmlFor="chat-input" className="visually-hidden">
-            Your message
+            {t.yourMessage}
           </label>
           <textarea
             id="chat-input"
@@ -111,7 +113,7 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
             rows={3}
             className="t-body-md"
             value={draft}
-            placeholder="e.g. I live with my wife and her son, I work part time…"
+            placeholder={t.placeholder}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) submit(e);
@@ -123,24 +125,24 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
               className={`voice t-label-sm ${speech.listening ? "voice--on" : ""}`}
               disabled={!speech.supported}
               aria-pressed={speech.listening}
-              title={speech.supported ? undefined : "Voice input works in Chrome and Edge"}
+              title={speech.supported ? undefined : t.voiceUnsupported}
               onClick={() => (speech.listening ? speech.stop() : speech.start())}
             >
               <Icon name="mic" />
-              {speech.listening ? "Listening · tap to stop" : "Speak"}
+              {speech.listening ? t.listening : t.speak}
               {speech.listening && (
                 <span className="level" aria-hidden="true">
                   <i /><i /><i /><i /><i />
                 </span>
               )}
             </button>
-            <button type="submit" className="send" disabled={busy || !draft.trim()} aria-label="Send">
+            <button type="submit" className="send" disabled={busy || !draft.trim()} aria-label={t.send}>
               <Icon name="send" />
             </button>
           </div>
         </form>
         {speech.listening && (
-          <p className="t-body-sm muted">Your words appear above. Read them, then send.</p>
+          <p className="t-body-sm muted">{t.listeningHint}</p>
         )}
       </div>
     </section>

@@ -40,6 +40,7 @@ export function mergeProposals(
   current: Record<string, FieldState>,
   proposals: Proposal[],
   userText: string,
+  msgs: { badValue: string; quoteNotFound: string },
 ): Record<string, FieldState> {
   const next = { ...current };
   for (const field of FIELDS) {
@@ -57,10 +58,10 @@ export function mergeProposals(
     let question = p.clarifying_question;
     if (!valueIsValid(field, p.value)) {
       status = "uncertain";
-      question = question ?? "This value doesn't fit the field. Can you check it?";
+      question = question ?? msgs.badValue;
     } else if (!quoteIsReal(p.source_quote, userText)) {
       status = "uncertain";
-      question = question ?? "I couldn't find where you said this. Can you check it?";
+      question = question ?? msgs.quoteNotFound;
     }
     next[field.id] = {
       value: p.value,

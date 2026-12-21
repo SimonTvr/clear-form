@@ -93,13 +93,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .form__fields { padding: var(--cf-space-xl) var(--cf-space-2xl) 0; display: grid; gap: var(--cf-space-md); }
 
 /* ---------- Field card ---------- */
-.field { display: flex; border: 1px solid var(--cf-border-default); border-radius: var(--cf-radius-lg); overflow: hidden; background: var(--cf-bg-surface); transition: background-color 0.3s, border-color 0.3s; }
-.field::before { content: ""; width: 4px; flex: none; background: var(--cf-border-default); transition: background-color 0.3s; }
-.field--confident::before { background: var(--cf-status-confident-border); }
+.field { border: 1px solid var(--cf-border-default); border-radius: var(--cf-radius-lg); background: var(--cf-bg-surface); transition: background-color 0.3s, border-color 0.3s; }
 .field--uncertain { background: var(--cf-status-uncertain-bg); border-color: var(--cf-status-uncertain-border); }
-.field--uncertain::before { background: var(--cf-status-uncertain-border); }
-.field--edited::before { background: var(--cf-status-edited-border); }
-.field--confirmed::before { background: var(--cf-status-confirmed-border); }
 .field__body { flex: 1; min-width: 0; padding: var(--cf-space-lg); display: grid; gap: 10px; }
 .field__head { display: flex; justify-content: space-between; align-items: center; gap: var(--cf-space-sm); flex-wrap: wrap; }
 .field__hint { color: var(--cf-text-muted); font-weight: 400; }

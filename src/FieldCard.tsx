@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { Icon } from "./Icon";
 import { StatusBadge } from "./StatusBadge";
-import { optionLabel, type FieldDef } from "./form";
+import type { FieldDef } from "./form";
+import { fieldText, useT } from "./i18n";
 import { valueIsValid } from "./merge";
 import type { FieldState } from "./types";
 
@@ -26,6 +27,8 @@ function quickAnswers(field: FieldDef, value: string): string[] {
 }
 
 export function FieldCard({ field, state, showAssistant, onChange, onConfirm, onChoose, onUnlock, onAnswer }: Props) {
+  const t = useT();
+  const ft = fieldText(t, field);
   const inputRef = useRef<HTMLInputElement & HTMLSelectElement>(null);
   const inputId = `field-${field.id}`;
   const statusId = `${inputId}-status`;
@@ -44,7 +47,7 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
 
   const action = !showAssistant || state.status === "empty" ? null : locked ? (
     <button type="button" className="btn btn--secondary btn--sm t-label-sm" onClick={onUnlock}>
-      Change
+      {t.change}
     </button>
   ) : (
     <button
@@ -52,10 +55,10 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
       className="btn btn--primary t-label-md"
       disabled={!canConfirm}
       onClick={onConfirm}
-      aria-label={`Confirm ${field.label}`}
+      aria-label={t.confirmField(ft.label)}
     >
       <Icon name="check" />
-      {state.status === "uncertain" ? "Yes, this is right" : "Confirm"}
+      {state.status === "uncertain" ? t.yesRight : t.confirm}
     </button>
   );
 
@@ -64,8 +67,8 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
       <div className="field__body">
         <div className="field__head">
           <label htmlFor={inputId} className="t-label-md">
-            {field.label}
-            {field.hint && <span className="field__hint t-body-sm"> · {field.hint}</span>}
+            {ft.label}
+            {ft.hint && <span className="field__hint t-body-sm"> · {ft.hint}</span>}
           </label>
           {showAssistant && <StatusBadge status={state.status} id={statusId} />}
         </div>
@@ -73,10 +76,10 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
         <div className="field__control">
           {field.kind === "select" ? (
             <select {...common} onChange={(e) => onChange(e.target.value)}>
-              <option value="">Choose…</option>
+              <option value="">{t.choose}</option>
               {field.options!.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {ft.option(o.value)}
                 </option>
               ))}
             </select>
@@ -97,17 +100,17 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
 
         {showAssistant && state.status === "edited" && state.aiValue && state.aiValue !== state.value && (
           <p className="field__note t-body-sm">
-            You changed the assistant's proposal ({field.kind === "select" ? optionLabel(field, state.aiValue) : state.aiValue}).
+            {t.youChanged(field.kind === "select" ? ft.option(state.aiValue) : state.aiValue)}
           </p>
         )}
         {showAssistant && (state.status !== "uncertain" || !state.question) && (state.quote || action) && (
           <div className="field__foot">
             {state.quote && state.status !== "edited" ? (
               <p className="field__source">
-                <span className="t-label-xs field__kicker">From you</span>
+                <span className="t-label-xs field__kicker">{t.fromYou}</span>
                 <span className="t-quote-sm">“{state.quote}”</span>
                 {field.kind === "select" && state.value && (
-                  <span className="t-body-sm field__mapped">→ {optionLabel(field, state.value)}</span>
+                  <span className="t-body-sm field__mapped">→ {ft.option(state.value)}</span>
                 )}
               </p>
             ) : (
@@ -118,10 +121,10 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
         )}
         {showAssistant && state.status === "uncertain" && state.question && state.quote && (
           <p className="field__source">
-            <span className="t-label-xs field__kicker">From you</span>
+            <span className="t-label-xs field__kicker">{t.fromYou}</span>
             <span className="t-quote-sm">“{state.quote}”</span>
             {field.kind === "select" && state.value && (
-              <span className="t-body-sm field__mapped">→ {optionLabel(field, state.value)}</span>
+              <span className="t-body-sm field__mapped">→ {ft.option(state.value)}</span>
             )}
           </p>
         )}
@@ -133,16 +136,16 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
             <div className="chips">
               {quickAnswers(field, state.value).map((v) => (
                 <button key={v} type="button" className="chip t-label-sm" onClick={() => onChoose(v)}>
-                  {optionLabel(field, v)}
+                  {ft.option(v)}
                 </button>
               ))}
               {field.options ? (
                 <button type="button" className="chip chip--ghost t-label-sm" onClick={() => inputRef.current?.focus()}>
-                  Other…
+                  {t.other}
                 </button>
               ) : (
                 <button type="button" className="chip chip--ghost t-label-sm" onClick={onAnswer}>
-                  Answer in the chat
+                  {t.answerInChat}
                 </button>
               )}
             </div>
