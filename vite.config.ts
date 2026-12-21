@@ -31,6 +31,6 @@ function localApi(): Plugin {
 
 export default defineConfig(({ mode }) => {
   // Make ANTHROPIC_API_KEY from .env.local visible to the server code (never to the browser).
-  Object.assign(process.env, loadEnv(mode, process.cwd(), "ANTHROPIC_"));
+  Object.assign(process.env, loadEnv(mode, process.cwd(), ["ANTHROPIC_", "CLAUDE_"]));
   return { plugins: [react(), localApi()] };
 });

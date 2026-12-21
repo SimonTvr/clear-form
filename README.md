@@ -68,7 +68,8 @@ Open http://localhost:5173 (assistant) or http://localhost:5173/?mode=plain (for
 
 ## Deploy
 
-Import the repository in Vercel, add `ANTHROPIC_API_KEY` as an environment variable, deploy.
+Import the repository in Vercel, add `ANTHROPIC_API_KEY` as an environment variable (and optionally
+`CLAUDE_MODEL`, default `claude-opus-5-5`), deploy.
 Set a monthly spend limit on the Anthropic Console: the demo is public.
 
 ## User tests

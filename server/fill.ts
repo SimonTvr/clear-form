@@ -106,6 +106,9 @@ Update every field from the whole conversation.`;
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the server environment
 
+// Model choice is a setting, not code: CLAUDE_MODEL=claude-haiku-5-5 makes tests much cheaper.
+const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
+
 export class BadRequestError extends Error {}
 
 export async function fillForm(body: unknown): Promise<FillResponse> {
@@ -114,13 +117,15 @@ export async function fillForm(body: unknown): Promise<FillResponse> {
   const req = parsed.data;
 
   const response = await client.beta.messages.parse({
-    model: "claude-opus-5-5",
+    model: MODEL,
     max_tokens: 16000,
     // Low effort keeps the form responsive; the task is extraction, not deep reasoning.
     output_config: { effort: "low", format: betaZodOutputFormat(FillResponse) },
-    // If a request is declined by a safety classifier, retry on a fallback model.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    // If a request is declined by a safety classifier, retry on a fallback model
+    // (server-side fallbacks are not available for Haiku models).
+    ...(MODEL.includes("haiku")
+      ? {}
+      : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: buildUserContent(req) }],
   });
