@@ -120,8 +120,8 @@ export async function fillForm(body: unknown): Promise<FillResponse> {
   const response = await client.beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,
-    // Low effort keeps the form responsive; the task is extraction, not deep reasoning.
-    output_config: { effort: "low", format: betaZodOutputFormat(FillResponse) },
+    // Medium effort: low was faster but miscounted the household in live tests.
+    output_config: { effort: "medium", format: betaZodOutputFormat(FillResponse) },
     // If a request is declined by a safety classifier, retry on a fallback model
     // (server-side fallbacks are not available for Haiku models).
     ...(MODEL.includes("haiku")
