@@ -239,9 +239,11 @@ export default function App() {
       <LangContext.Provider value={lang}>
         <TopBar lang={lang} onLang={setLang} assistant={assistant} />
         <main className="done">
-          <p className="t-label-xs accent">{t.review}</p>
-          <h1 className="t-heading-lg">{t.nothingSent}</h1>
-          <p className="t-body-lg muted">{t.doneIntro}</p>
+          <div className="done__hero">
+            <p className="t-label-xs accent">{t.review}</p>
+            <h1 className="t-heading-lg">{t.nothingSent}</h1>
+            <p className="t-body-lg muted">{t.doneIntro}</p>
+          </div>
           <dl className="done__summary">
             {FIELDS.map((f) => (
               <div key={f.id}>
@@ -390,7 +392,7 @@ export default function App() {
                     {t.reviewGreen(greens.length)}
                   </button>
                 )}
-                <button type="submit" className="btn btn--primary t-label-md" disabled={pending.length > 0}>
+                <button type="submit" className="btn btn--submit t-label-md" disabled={pending.length > 0}>
                   {t.submit}
                 </button>
               </div>

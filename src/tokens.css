@@ -21,6 +21,7 @@
   --cf-blue-500: #1e87ef;
   --cf-blue-600: #0269d0;
   --cf-blue-700: #0151a0;
+  --cf-red-50: #fff8f7;
   --cf-red-100: #fcf1f1;
   --cf-red-600: #cf2323;
   --cf-red-700: #a11b1b;
@@ -41,6 +42,11 @@
   --cf-action-primary-hover: var(--cf-gray-800);
   --cf-action-disabled: var(--cf-gray-300);
   --cf-brand-accent: var(--cf-red-600);
+  /* Brand colour lives on the frame (banner, conversation, final action), never on field status. */
+  --cf-brand-strong: var(--cf-red-700);
+  --cf-brand-tint: var(--cf-red-50);
+  --cf-action-submit: var(--cf-red-600);
+  --cf-action-submit-hover: var(--cf-red-700);
 
   --cf-status-confident-bg: var(--cf-green-100);
   --cf-status-confident-fg: var(--cf-green-700);
