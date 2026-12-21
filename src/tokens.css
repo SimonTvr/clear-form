@@ -1,0 +1,97 @@
+/* Design tokens. Same names as the Figma variables (Clear Form — Design System & Screens).
+   Primitives come from the Singapore Government Design System palette. */
+:root {
+  /* Primitives */
+  --cf-gray-0: #ffffff;
+  --cf-gray-50: #f7f7f7;
+  --cf-gray-100: #f3f3f3;
+  --cf-gray-200: #dfdfdf;
+  --cf-gray-300: #c6c6c6;
+  --cf-gray-400: #a5a5a5;
+  --cf-gray-600: #6b6b6b;
+  --cf-gray-800: #3b3b3b;
+  --cf-gray-1000: #1a1a1a;
+  --cf-green-100: #e3f9ed;
+  --cf-green-500: #129a4d;
+  --cf-green-700: #0b5e2f;
+  --cf-yellow-100: #fef4cb;
+  --cf-yellow-300: #e5bf29;
+  --cf-yellow-700: #605111;
+  --cf-blue-100: #ecf5fe;
+  --cf-blue-500: #1e87ef;
+  --cf-blue-600: #0269d0;
+  --cf-blue-700: #0151a0;
+  --cf-red-100: #fcf1f1;
+  --cf-red-600: #cf2323;
+  --cf-red-700: #a11b1b;
+
+  /* Semantic colour */
+  --cf-bg-canvas: var(--cf-gray-50);
+  --cf-bg-surface: var(--cf-gray-0);
+  --cf-bg-subtle: var(--cf-gray-100);
+  --cf-bg-inverse: var(--cf-gray-1000);
+  --cf-text-default: var(--cf-gray-1000);
+  --cf-text-muted: var(--cf-gray-600);
+  --cf-text-inverse: var(--cf-gray-0);
+  --cf-text-link: var(--cf-blue-600);
+  --cf-border-default: var(--cf-gray-200);
+  --cf-border-strong: var(--cf-gray-400);
+  --cf-border-focus: var(--cf-blue-500);
+  --cf-action-primary: var(--cf-gray-1000);
+  --cf-action-primary-hover: var(--cf-gray-800);
+  --cf-action-disabled: var(--cf-gray-300);
+  --cf-brand-accent: var(--cf-red-600);
+
+  --cf-status-confident-bg: var(--cf-green-100);
+  --cf-status-confident-fg: var(--cf-green-700);
+  --cf-status-confident-border: var(--cf-green-500);
+  --cf-status-uncertain-bg: var(--cf-yellow-100);
+  --cf-status-uncertain-fg: var(--cf-yellow-700);
+  --cf-status-uncertain-border: var(--cf-yellow-300);
+  --cf-status-confirmed-bg: var(--cf-gray-0);
+  --cf-status-confirmed-fg: var(--cf-gray-1000);
+  --cf-status-confirmed-border: var(--cf-gray-1000);
+  --cf-status-edited-bg: var(--cf-blue-100);
+  --cf-status-edited-fg: var(--cf-blue-700);
+  --cf-status-edited-border: var(--cf-blue-600);
+  --cf-status-error-bg: var(--cf-red-100);
+  --cf-status-error-fg: var(--cf-red-700);
+  --cf-status-error-border: var(--cf-red-600);
+
+  /* Dimension */
+  --cf-space-2xs: 2px;
+  --cf-space-xs: 4px;
+  --cf-space-sm: 8px;
+  --cf-space-md: 12px;
+  --cf-space-lg: 16px;
+  --cf-space-xl: 24px;
+  --cf-space-2xl: 32px;
+  --cf-space-3xl: 48px;
+  --cf-space-4xl: 64px;
+  --cf-radius-sm: 4px;
+  --cf-radius-md: 8px;
+  --cf-radius-lg: 12px;
+  --cf-radius-xl: 16px;
+  --cf-radius-full: 999px;
+
+  /* Typography (Inter, as in SGDS) */
+  --cf-font: "Inter", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --cf-font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  /* Effects */
+  --cf-elevation-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -4px rgb(0 0 0 / 0.06);
+  --cf-focus-ring: 0 0 0 3px rgb(30 135 239 / 0.45);
+}
+
+/* Text styles */
+.t-display-lg { font: 700 40px/48px var(--cf-font); letter-spacing: -0.02em; }
+.t-heading-lg { font: 600 32px/40px var(--cf-font); letter-spacing: -0.015em; }
+.t-heading-md { font: 600 24px/32px var(--cf-font); letter-spacing: -0.01em; }
+.t-heading-sm { font: 600 20px/28px var(--cf-font); letter-spacing: -0.005em; }
+.t-body-lg { font: 400 18px/28px var(--cf-font); }
+.t-body-md { font: 400 16px/24px var(--cf-font); }
+.t-body-sm { font: 400 14px/20px var(--cf-font); }
+.t-label-md { font: 600 16px/24px var(--cf-font); }
+.t-label-sm { font: 600 14px/20px var(--cf-font); }
+.t-label-xs { font: 600 12px/16px var(--cf-font); letter-spacing: 0.06em; text-transform: uppercase; }
+.t-quote-sm { font: italic 400 14px/20px var(--cf-font); }

@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { Icon } from "./Icon";
+import { StatusBadge } from "./StatusBadge";
 import { optionLabel, type FieldDef } from "./form";
 import { valueIsValid } from "./merge";
 import type { FieldState } from "./types";
@@ -8,113 +11,146 @@ interface Props {
   showAssistant: boolean; // false in the "form only" test condition
   onChange: (value: string) => void;
   onConfirm: () => void;
+  onChoose: (value: string) => void; // quick answer: set and confirm in one tap
   onUnlock: () => void;
   onAnswer: () => void;
 }
 
-const STATUS_TEXT: Record<FieldState["status"], string> = {
-  empty: "Not provided yet",
-  confident: "Filled from what you said",
-  uncertain: "Please check",
-  edited: "Typed by you",
-  confirmed: "Confirmed by you",
-};
+// For an uncertain choice, offer the proposed value and its closest neighbours as one-tap answers.
+function quickAnswers(field: FieldDef, value: string): string[] {
+  if (!field.options) return [];
+  const i = field.options.findIndex((o) => o.value === value);
+  if (i < 0) return [];
+  const picks = [i, i + 1, i - 1].filter((k) => k >= 0 && k < field.options!.length);
+  return picks.map((k) => field.options![k].value);
+}
 
-const STATUS_ICON: Record<FieldState["status"], string> = {
-  empty: "○",
-  confident: "●",
-  uncertain: "?",
-  edited: "✎",
-  confirmed: "✓",
-};
-
-export function FieldCard({ field, state, showAssistant, onChange, onConfirm, onUnlock, onAnswer }: Props) {
+export function FieldCard({ field, state, showAssistant, onChange, onConfirm, onChoose, onUnlock, onAnswer }: Props) {
+  const inputRef = useRef<HTMLInputElement & HTMLSelectElement>(null);
   const inputId = `field-${field.id}`;
   const statusId = `${inputId}-status`;
   const locked = state.status === "confirmed";
   const canConfirm = state.value !== "" && valueIsValid(field, state.value);
+  const status = showAssistant ? state.status : "empty";
 
-  const input =
-    field.kind === "select" ? (
-      <select
-        id={inputId}
-        value={state.value}
-        disabled={locked}
-        aria-describedby={showAssistant ? statusId : undefined}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">Choose…</option>
-        {field.options!.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    ) : (
-      <input
-        id={inputId}
-        type={field.kind === "number" ? "text" : field.kind}
-        inputMode={field.kind === "number" ? "decimal" : undefined}
-        value={state.value}
-        disabled={locked}
-        aria-describedby={showAssistant ? statusId : undefined}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    );
+  const common = {
+    id: inputId,
+    ref: inputRef,
+    value: state.value,
+    disabled: locked,
+    "aria-describedby": showAssistant ? statusId : undefined,
+    className: "input t-body-md",
+  };
+
+  const action = !showAssistant || state.status === "empty" ? null : locked ? (
+    <button type="button" className="btn btn--secondary btn--sm t-label-sm" onClick={onUnlock}>
+      Change
+    </button>
+  ) : (
+    <button
+      type="button"
+      className="btn btn--primary t-label-md"
+      disabled={!canConfirm}
+      onClick={onConfirm}
+      aria-label={`Confirm ${field.label}`}
+    >
+      <Icon name="check" />
+      {state.status === "uncertain" ? "Yes, this is right" : "Confirm"}
+    </button>
+  );
 
   return (
-    <div className={`field ${showAssistant ? `field--${state.status}` : ""}`}>
-      <div className="field__head">
-        <label htmlFor={inputId}>
-          {field.label}
-          {field.hint && <span className="field__hint"> · {field.hint}</span>}
-        </label>
-        {showAssistant && (
-          <span id={statusId} className="field__status">
-            <span aria-hidden="true">{STATUS_ICON[state.status]}</span> {STATUS_TEXT[state.status]}
-          </span>
-        )}
-      </div>
-
-      {input}
-
-      {showAssistant && state.quote && state.status !== "edited" && (
-        <p className="field__quote">
-          <span className="visually-hidden">Based on your words: </span>
-          <span aria-hidden="true">From you: </span>“{state.quote}”
-          {field.kind === "select" && state.value && (
-            <span className="field__mapped"> → {optionLabel(field, state.value)}</span>
-          )}
-        </p>
-      )}
-
-      {showAssistant && state.status === "uncertain" && state.question && (
-        <div className="field__question">
-          <p>{state.question}</p>
-          <button type="button" className="link" onClick={onAnswer}>
-            Answer in the chat
-          </button>
+    <div className={`field field--${status}`}>
+      <div className="field__body">
+        <div className="field__head">
+          <label htmlFor={inputId} className="t-label-md">
+            {field.label}
+            {field.hint && <span className="field__hint t-body-sm"> · {field.hint}</span>}
+          </label>
+          {showAssistant && <StatusBadge status={state.status} id={statusId} />}
         </div>
-      )}
 
-      {showAssistant && (
-        <div className="field__actions">
-          {locked ? (
-            <button type="button" className="secondary" onClick={onUnlock}>
-              Change
-            </button>
+        <div className="field__control">
+          {field.kind === "select" ? (
+            <select {...common} onChange={(e) => onChange(e.target.value)}>
+              <option value="">Choose…</option>
+              {field.options!.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
           ) : (
-            <button
-              type="button"
-              disabled={!canConfirm}
-              onClick={onConfirm}
-              aria-label={`Confirm ${field.label}`}
-            >
-              {state.status === "uncertain" ? "Yes, this is right" : "Confirm"}
-            </button>
+            <input
+              {...common}
+              type={field.kind === "number" ? "text" : field.kind}
+              inputMode={field.kind === "number" ? "decimal" : undefined}
+              onChange={(e) => onChange(e.target.value)}
+            />
+          )}
+          {locked && (
+            <span className="field__lock">
+              <Icon name="lock" />
+            </span>
           )}
         </div>
-      )}
+
+        {showAssistant && state.status === "edited" && state.aiValue && state.aiValue !== state.value && (
+          <p className="field__note t-body-sm">
+            You changed the assistant's proposal ({field.kind === "select" ? optionLabel(field, state.aiValue) : state.aiValue}).
+          </p>
+        )}
+        {showAssistant && (state.status !== "uncertain" || !state.question) && (state.quote || action) && (
+          <div className="field__foot">
+            {state.quote && state.status !== "edited" ? (
+              <p className="field__source">
+                <span className="t-label-xs field__kicker">From you</span>
+                <span className="t-quote-sm">“{state.quote}”</span>
+                {field.kind === "select" && state.value && (
+                  <span className="t-body-sm field__mapped">→ {optionLabel(field, state.value)}</span>
+                )}
+              </p>
+            ) : (
+              <span />
+            )}
+            {action}
+          </div>
+        )}
+        {showAssistant && state.status === "uncertain" && state.question && state.quote && (
+          <p className="field__source">
+            <span className="t-label-xs field__kicker">From you</span>
+            <span className="t-quote-sm">“{state.quote}”</span>
+            {field.kind === "select" && state.value && (
+              <span className="t-body-sm field__mapped">→ {optionLabel(field, state.value)}</span>
+            )}
+          </p>
+        )}
+
+
+        {showAssistant && state.status === "uncertain" && state.question && (
+          <div className="field__question">
+            <p className="t-body-md">{state.question}</p>
+            <div className="chips">
+              {quickAnswers(field, state.value).map((v) => (
+                <button key={v} type="button" className="chip t-label-sm" onClick={() => onChoose(v)}>
+                  {optionLabel(field, v)}
+                </button>
+              ))}
+              {field.options ? (
+                <button type="button" className="chip chip--ghost t-label-sm" onClick={() => inputRef.current?.focus()}>
+                  Other…
+                </button>
+              ) : (
+                <button type="button" className="chip chip--ghost t-label-sm" onClick={onAnswer}>
+                  Answer in the chat
+                </button>
+              )}
+            </div>
+            <div className="field__actions">{action}</div>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
