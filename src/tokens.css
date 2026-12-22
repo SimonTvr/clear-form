@@ -1,68 +1,71 @@
-/* Design tokens. Same names as the Figma variables (Clear Form — Design System & Screens).
-   Primitives come from the Singapore Government Design System palette. */
+/* Design tokens, inspired by the Helsinki Design System (hel.fi/hds).
+   Same semantic names as before, so components did not change, only their values. */
 :root {
-  /* Primitives */
-  --cf-gray-0: #ffffff;
-  --cf-gray-50: #f7f7f7;
-  --cf-gray-100: #f3f3f3;
-  --cf-gray-200: #dfdfdf;
-  --cf-gray-300: #c6c6c6;
-  --cf-gray-400: #a5a5a5;
-  --cf-gray-600: #6b6b6b;
-  --cf-gray-800: #3b3b3b;
-  --cf-gray-1000: #1a1a1a;
-  --cf-green-100: #e3f9ed;
-  --cf-green-500: #129a4d;
-  --cf-green-700: #0b5e2f;
-  --cf-yellow-100: #fef4cb;
-  --cf-yellow-300: #e5bf29;
-  --cf-yellow-700: #605111;
-  --cf-blue-100: #ecf5fe;
-  --cf-blue-500: #1e87ef;
-  --cf-blue-600: #0269d0;
-  --cf-blue-700: #0151a0;
-  --cf-red-50: #fff8f7;
-  --cf-red-100: #fcf1f1;
-  --cf-red-600: #cf2323;
-  --cf-red-700: #a11b1b;
+  /* Primitives: Helsinki Design System colour tokens (hds-design-tokens, MIT licence). */
+  --cf-white: #ffffff;
+  --cf-black-5: #f2f2f2;
+  --cf-black-50: #808080;
+  --cf-black-60: #666666;
+  --cf-black-90: #1a1a1a;
+  --cf-silver-light: #f7f7f8;
+  --cf-silver: #dedfe1;
+  --cf-silver-dark: #b0b8bf;
+  --cf-bus: #0000bf;
+  --cf-bus-dark: #00005e;
+  --cf-bus-medium-light: #ccccff;
+  --cf-coat-of-arms: #0072c6;
+  --cf-coat-of-arms-dark: #005799;
+  --cf-coat-of-arms-light: #e6f4ff;
+  --cf-fog-light: #e8f3fc;
+  --cf-engel: #ffe977;
+  --cf-summer: #ffc61e;
+  --cf-summer-light: #fff4d4;
+  --cf-summer-text: #614700; /* summer darkened for text: 8:1 on summer-light */
+  --cf-tram: #008741;
+  --cf-tram-dark: #006631;
+  --cf-tram-light: #dff7eb;
+  --cf-brick: #bd2719;
+  --cf-brick-dark: #800e04;
+  --cf-brick-light: #ffeeed;
 
   /* Semantic colour */
-  --cf-bg-canvas: var(--cf-gray-50);
-  --cf-bg-surface: var(--cf-gray-0);
-  --cf-bg-subtle: var(--cf-gray-100);
-  --cf-bg-inverse: var(--cf-gray-1000);
-  --cf-text-default: var(--cf-gray-1000);
-  --cf-text-muted: var(--cf-gray-600);
-  --cf-text-inverse: var(--cf-gray-0);
-  --cf-text-link: var(--cf-blue-600);
-  --cf-border-default: var(--cf-gray-200);
-  --cf-border-strong: var(--cf-gray-400);
-  --cf-border-focus: var(--cf-blue-500);
-  --cf-action-primary: var(--cf-gray-1000);
-  --cf-action-primary-hover: var(--cf-gray-800);
-  --cf-action-disabled: var(--cf-gray-300);
-  --cf-brand-accent: var(--cf-red-600);
-  /* Brand colour lives on the frame (banner, conversation, final action), never on field status. */
-  --cf-brand-strong: var(--cf-red-700);
-  --cf-brand-tint: var(--cf-red-50);
-  --cf-action-submit: var(--cf-red-600);
-  --cf-action-submit-hover: var(--cf-red-700);
+  --cf-bg-canvas: var(--cf-fog-light);
+  --cf-bg-surface: var(--cf-white);
+  --cf-bg-subtle: var(--cf-silver-light);
+  --cf-bg-inverse: var(--cf-black-90);
+  --cf-text-default: var(--cf-black-90);
+  --cf-text-muted: var(--cf-black-60);
+  --cf-text-inverse: var(--cf-white);
+  --cf-text-link: var(--cf-coat-of-arms-dark);
+  --cf-border-default: var(--cf-silver);
+  --cf-border-strong: var(--cf-black-50);
+  --cf-border-focus: var(--cf-coat-of-arms);
+  --cf-border-width: 2px; /* one width everywhere, as in the Helsinki components */
+  --cf-action-primary: var(--cf-black-90);
+  --cf-action-primary-hover: #3d3d3d;
+  --cf-action-disabled: var(--cf-silver-dark);
+  --cf-brand-accent: var(--cf-bus);
+  --cf-brand-strong: var(--cf-bus-dark);
+  --cf-brand-tint: var(--cf-coat-of-arms-light);
+  --cf-brand-highlight: var(--cf-engel);
+  --cf-action-submit: var(--cf-bus);
+  --cf-action-submit-hover: var(--cf-bus-dark);
 
-  --cf-status-confident-bg: var(--cf-green-100);
-  --cf-status-confident-fg: var(--cf-green-700);
-  --cf-status-confident-border: var(--cf-green-500);
-  --cf-status-uncertain-bg: var(--cf-yellow-100);
-  --cf-status-uncertain-fg: var(--cf-yellow-700);
-  --cf-status-uncertain-border: var(--cf-yellow-300);
-  --cf-status-confirmed-bg: var(--cf-gray-0);
-  --cf-status-confirmed-fg: var(--cf-gray-1000);
-  --cf-status-confirmed-border: var(--cf-gray-1000);
-  --cf-status-edited-bg: var(--cf-blue-100);
-  --cf-status-edited-fg: var(--cf-blue-700);
-  --cf-status-edited-border: var(--cf-blue-600);
-  --cf-status-error-bg: var(--cf-red-100);
-  --cf-status-error-fg: var(--cf-red-700);
-  --cf-status-error-border: var(--cf-red-600);
+  --cf-status-confident-bg: var(--cf-tram-light);
+  --cf-status-confident-fg: var(--cf-tram-dark);
+  --cf-status-confident-border: var(--cf-tram);
+  --cf-status-uncertain-bg: var(--cf-summer-light);
+  --cf-status-uncertain-fg: var(--cf-summer-text);
+  --cf-status-uncertain-border: var(--cf-summer);
+  --cf-status-confirmed-bg: var(--cf-white);
+  --cf-status-confirmed-fg: var(--cf-black-90);
+  --cf-status-confirmed-border: var(--cf-black-90);
+  --cf-status-edited-bg: var(--cf-coat-of-arms-light);
+  --cf-status-edited-fg: var(--cf-coat-of-arms-dark);
+  --cf-status-edited-border: var(--cf-coat-of-arms);
+  --cf-status-error-bg: var(--cf-brick-light);
+  --cf-status-error-fg: var(--cf-brick-dark);
+  --cf-status-error-border: var(--cf-brick);
 
   /* Dimension */
   --cf-space-2xs: 2px;
@@ -74,26 +77,26 @@
   --cf-space-2xl: 32px;
   --cf-space-3xl: 48px;
   --cf-space-4xl: 64px;
-  --cf-radius-sm: 4px;
-  --cf-radius-md: 8px;
-  --cf-radius-lg: 12px;
-  --cf-radius-xl: 16px;
-  --cf-radius-full: 999px;
+  /* Helsinki shapes are square: no rounded corners. */
+  --cf-radius-sm: 0;
+  --cf-radius-md: 0;
+  --cf-radius-lg: 0;
+  --cf-radius-xl: 0;
+  --cf-radius-full: 0;
 
-  /* Typography (Inter, as in SGDS) */
-  --cf-font: "Inter", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --cf-font-mono: "Roboto Mono", ui-monospace, monospace;
+  /* Typography. Helsinki Grotesk is licensed to the City only, so a free grotesk stands in. */
+  --cf-font: "Schibsted Grotesk", Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 
   /* Effects */
-  --cf-elevation-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -4px rgb(0 0 0 / 0.06);
-  --cf-focus-ring: 0 0 0 3px rgb(30 135 239 / 0.45);
+  --cf-elevation-raised: none;
+  --cf-focus-ring: 0 0 0 3px var(--cf-coat-of-arms);
 }
 
 /* Text styles */
-.t-display-lg { font: 700 40px/48px var(--cf-font); letter-spacing: -0.02em; }
-.t-heading-lg { font: 600 32px/40px var(--cf-font); letter-spacing: -0.015em; }
-.t-heading-md { font: 600 24px/32px var(--cf-font); letter-spacing: -0.01em; }
-.t-heading-sm { font: 600 20px/28px var(--cf-font); letter-spacing: -0.005em; }
+.t-display-lg { font: 700 48px/56px var(--cf-font); letter-spacing: -0.02em; }
+.t-heading-lg { font: 700 40px/48px var(--cf-font); letter-spacing: -0.015em; }
+.t-heading-md { font: 700 24px/32px var(--cf-font); letter-spacing: -0.01em; }
+.t-heading-sm { font: 700 20px/28px var(--cf-font); letter-spacing: -0.005em; }
 .t-body-lg { font: 400 18px/28px var(--cf-font); }
 .t-body-md { font: 400 16px/24px var(--cf-font); }
 .t-body-sm { font: 400 14px/20px var(--cf-font); }

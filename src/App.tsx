@@ -52,6 +52,7 @@ function TopBar({ lang, onLang, assistant }: { lang: Lang; onLang: (l: Lang) => 
           </a>
         </div>
       </div>
+      <div className="koro" aria-hidden="true" />
     </header>
   );
 }
