@@ -91,11 +91,6 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
             {t.thinking}
           </li>
         )}
-        {messages.length === 1 && (
-          <li className="chat__art" aria-hidden="true">
-            <img src="/illustrations/moving-boxes.webp" alt="" width="116" height="200" />
-          </li>
-        )}
         {after && <li className="chat__after">{after}</li>}
       </ol>
 
@@ -105,10 +100,14 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
 
       <div className="chat__foot">
         {error && (
-          <p role="alert" className="alert t-body-sm">
-            <Icon name="alert" />
-            <span>{error}</span>
-          </p>
+          <section role="alert" className="hds-notification hds-notification--error hds-notification--small">
+            <div className="hds-notification__content">
+              <div className="hds-notification__label">
+                <Icon name="alert" size={24} />
+              </div>
+              <div className="hds-notification__body">{error}</div>
+            </div>
+          </section>
         )}
         <form className={`composer ${speech.listening ? "composer--listening" : ""}`} onSubmit={submit}>
           <label htmlFor="chat-input" className="visually-hidden">

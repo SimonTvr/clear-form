@@ -65,19 +65,21 @@ function DateInput(props: { id: string; value: string; disabled: boolean; descri
     <div className="date">
       {boxes.map((b, i) => (
         <div key={b.key} className={`date__part date__part--${b.size}`}>
-          <label htmlFor={i === 0 ? props.id : `${props.id}-${b.key}`} className="t-body-sm muted">
+          <label htmlFor={i === 0 ? props.id : `${props.id}-${b.key}`} className="hds-text-input__label">
             {b.label}
           </label>
-          <input
-            id={i === 0 ? props.id : `${props.id}-${b.key}`}
-            className="input t-body-md"
-            inputMode="numeric"
-            maxLength={b.size}
-            value={parts[b.key]}
-            disabled={props.disabled}
-            aria-describedby={props.describedBy}
-            onChange={(e) => set(b.key, e.target.value)}
-          />
+          <div className="hds-text-input__input-wrapper">
+            <input
+              id={i === 0 ? props.id : `${props.id}-${b.key}`}
+              className="hds-text-input__input"
+              inputMode="numeric"
+              maxLength={b.size}
+              value={parts[b.key]}
+              disabled={props.disabled}
+              aria-describedby={props.describedBy}
+              onChange={(e) => set(b.key, e.target.value)}
+            />
+          </div>
         </div>
       ))}
     </div>
@@ -115,7 +117,7 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
         <span className="field__rowlabel t-label-md">{ft.label}</span>
         <span className="field__rowvalue t-body-md">{shownValue}</span>
         <StatusBadge status="confirmed" id={statusId} />
-        <button type="button" className="btn btn--secondary btn--sm t-label-sm" onClick={onUnlock} aria-label={`${t.change} · ${ft.label}`}>
+        <button type="button" className="hds-button hds-button--secondary hds-button--small" onClick={onUnlock} aria-label={`${t.change} · ${ft.label}`}>
           {t.change}
         </button>
       </div>
@@ -126,7 +128,7 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
       <div className="field field--row field--empty" id={`card-${field.id}`}>
         <span className="field__rowlabel t-label-md">{label}</span>
         <span className="field__rowvalue t-body-sm muted">{t.status.empty}</span>
-        <button type="button" className="btn btn--secondary btn--sm t-label-sm" onClick={() => setOpen(true)} aria-label={`${t.fillIn} · ${ft.label}`}>
+        <button type="button" className="hds-button hds-button--secondary hds-button--small" onClick={() => setOpen(true)} aria-label={`${t.fillIn} · ${ft.label}`}>
           <Icon name="pencil" />
           {t.fillIn}
         </button>
@@ -142,14 +144,14 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
     value: state.value,
     disabled: false,
     "aria-describedby": describedBy,
-    className: "input t-body-md",
+    className: "hds-text-input__input",
   };
 
   const action =
     !showAssistant || state.status === "empty" ? null : (
       <button
         type="button"
-        className="btn btn--primary t-label-md"
+        className="hds-button hds-button--primary"
         disabled={!canConfirm}
         onClick={onConfirm}
         aria-label={t.confirmField(ft.label)}
@@ -182,12 +184,13 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
           {showAssistant && <StatusBadge status={state.status} id={statusId} />}
         </div>
 
-        <div className="field__control">
+        <div className="field__control hds-text-input">
           {field.kind === "date" ? (
             <div role="group" aria-labelledby={`${inputId}-label`}>
               <DateInput id={inputId} value={state.value} disabled={false} describedBy={describedBy} onChange={onChange} />
             </div>
           ) : field.kind === "select" ? (
+            <div className="hds-text-input__input-wrapper">
             <select {...common} onChange={(e) => onChange(e.target.value)}>
               <option value="">{t.choose}</option>
               {field.options!.map((o) => (
@@ -196,13 +199,16 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
                 </option>
               ))}
             </select>
+            </div>
           ) : (
-            <input
-              {...common}
-              type={field.kind === "number" ? "text" : field.kind}
-              inputMode={field.kind === "number" ? "decimal" : undefined}
-              onChange={(e) => onChange(e.target.value)}
-            />
+            <div className="hds-text-input__input-wrapper">
+              <input
+                {...common}
+                type={field.kind === "number" ? "text" : field.kind}
+                inputMode={field.kind === "number" ? "decimal" : undefined}
+                onChange={(e) => onChange(e.target.value)}
+              />
+            </div>
           )}
         </div>
 
@@ -226,17 +232,17 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
               <p className="t-body-md">{state.question}</p>
               <div className="chips">
                 {quickAnswers(field, state.value).map((v) => (
-                  <button key={v} type="button" className="chip t-label-sm" onClick={() => onChoose(v)}>
-                    {ft.option(v)}
+                  <button key={v} type="button" className="hds-tag hds-tag--action" onClick={() => onChoose(v)}>
+                    <span>{ft.option(v)}</span>
                   </button>
                 ))}
                 {field.options ? (
-                  <button type="button" className="chip chip--ghost t-label-sm" onClick={() => inputRef.current?.focus()}>
-                    {t.other}
+                  <button type="button" className="hds-tag hds-tag--action cf-tag-ghost" onClick={() => inputRef.current?.focus()}>
+                    <span>{t.other}</span>
                   </button>
                 ) : (
-                  <button type="button" className="chip chip--ghost t-label-sm" onClick={onAnswer}>
-                    {t.answerInChat}
+                  <button type="button" className="hds-tag hds-tag--action cf-tag-ghost" onClick={onAnswer}>
+                    <span>{t.answerInChat}</span>
                   </button>
                 )}
               </div>

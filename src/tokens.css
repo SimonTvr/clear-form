@@ -1,32 +1,22 @@
 /* Design tokens, inspired by the Helsinki Design System (hel.fi/hds).
    Same semantic names as before, so components did not change, only their values. */
 :root {
-  /* Primitives: Helsinki Design System colour tokens (hds-design-tokens, MIT licence). */
-  --cf-white: #ffffff;
-  --cf-black-5: #f2f2f2;
-  --cf-black-50: #808080;
-  --cf-black-60: #666666;
-  --cf-black-90: #1a1a1a;
-  --cf-silver-light: #f7f7f8;
-  --cf-silver: #dedfe1;
-  --cf-silver-dark: #b0b8bf;
-  --cf-bus: #0000bf;
-  --cf-bus-dark: #00005e;
-  --cf-bus-medium-light: #ccccff;
-  --cf-coat-of-arms: #0072c6;
-  --cf-coat-of-arms-dark: #005799;
-  --cf-coat-of-arms-light: #e6f4ff;
-  --cf-fog-light: #e8f3fc;
-  --cf-engel: #ffe977;
-  --cf-summer: #ffc61e;
-  --cf-summer-light: #fff4d4;
-  --cf-summer-text: #614700; /* summer darkened for text: 8:1 on summer-light */
-  --cf-tram: #008741;
-  --cf-tram-dark: #006631;
-  --cf-tram-light: #dff7eb;
-  --cf-brick: #bd2719;
-  --cf-brick-dark: #800e04;
-  --cf-brick-light: #ffeeed;
+  /* Primitives: the exact Helsinki Design System colours, read from hds-core (loaded in main.tsx). */
+  --cf-white: var(--color-white);
+  --cf-black-60: var(--color-black-60);
+  --cf-black-90: var(--color-black-90);
+  --cf-silver-light: var(--color-silver-light);
+  --cf-silver: var(--color-silver);
+  --cf-silver-dark: var(--color-silver-dark);
+  --cf-black-50: var(--color-black-50);
+  --cf-bus: var(--color-bus);
+  --cf-bus-dark: var(--color-bus-dark);
+  --cf-bus-medium-light: var(--color-bus-medium-light);
+  --cf-coat-of-arms: var(--color-coat-of-arms);
+  --cf-coat-of-arms-dark: var(--color-coat-of-arms-dark);
+  --cf-coat-of-arms-light: var(--color-coat-of-arms-light);
+  --cf-fog-light: var(--color-fog-light);
+  --cf-engel: var(--color-engel);
 
   /* Semantic colour */
   --cf-bg-canvas: var(--cf-fog-light);
@@ -41,8 +31,8 @@
   --cf-border-strong: var(--cf-black-50);
   --cf-border-focus: var(--cf-coat-of-arms);
   --cf-border-width: 2px; /* one width everywhere, as in the Helsinki components */
-  --cf-action-primary: var(--cf-black-90);
-  --cf-action-primary-hover: #3d3d3d;
+  --cf-action-primary: var(--cf-bus);
+  --cf-action-primary-hover: var(--cf-bus-dark);
   --cf-action-disabled: var(--cf-silver-dark);
   --cf-brand-accent: var(--cf-bus);
   --cf-brand-strong: var(--cf-bus-dark);
@@ -51,21 +41,21 @@
   --cf-action-submit: var(--cf-bus);
   --cf-action-submit-hover: var(--cf-bus-dark);
 
-  --cf-status-confident-bg: var(--cf-tram-light);
-  --cf-status-confident-fg: var(--cf-tram-dark);
-  --cf-status-confident-border: var(--cf-tram);
-  --cf-status-uncertain-bg: var(--cf-summer-light);
-  --cf-status-uncertain-fg: var(--cf-summer-text);
-  --cf-status-uncertain-border: var(--cf-summer);
+  --cf-status-confident-bg: var(--color-success-light);
+  --cf-status-confident-fg: var(--color-success-dark);
+  --cf-status-confident-border: var(--color-success);
+  --cf-status-uncertain-bg: var(--color-alert-light);
+  --cf-status-uncertain-fg: var(--color-black-90);
+  --cf-status-uncertain-border: var(--color-alert-dark);
   --cf-status-confirmed-bg: var(--cf-white);
   --cf-status-confirmed-fg: var(--cf-black-90);
   --cf-status-confirmed-border: var(--cf-black-90);
-  --cf-status-edited-bg: var(--cf-coat-of-arms-light);
-  --cf-status-edited-fg: var(--cf-coat-of-arms-dark);
-  --cf-status-edited-border: var(--cf-coat-of-arms);
-  --cf-status-error-bg: var(--cf-brick-light);
-  --cf-status-error-fg: var(--cf-brick-dark);
-  --cf-status-error-border: var(--cf-brick);
+  --cf-status-edited-bg: var(--color-info-light);
+  --cf-status-edited-fg: var(--color-info-dark);
+  --cf-status-edited-border: var(--color-info);
+  --cf-status-error-bg: var(--color-error-light);
+  --cf-status-error-fg: var(--color-error-dark);
+  --cf-status-error-border: var(--color-error);
 
   /* Dimension */
   --cf-space-2xs: 2px;
@@ -86,10 +76,11 @@
 
   /* Typography. Helsinki Grotesk is licensed to the City only, so a free grotesk stands in. */
   --cf-font: "Schibsted Grotesk", Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-default: var(--cf-font); /* hds-core components read this */
 
   /* Effects */
   --cf-elevation-raised: none;
-  --cf-focus-ring: 0 0 0 3px var(--cf-coat-of-arms);
+  --cf-focus-ring: 0 0 0 3px var(--color-coat-of-arms);
 }
 
 /* Text styles */

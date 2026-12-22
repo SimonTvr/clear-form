@@ -73,7 +73,7 @@ function Progress({ fields, onNext }: { fields: Record<string, FieldState>; onNe
         ))}
       </div>
       {toCheck > 0 && (
-        <button type="button" className="btn btn--check t-label-sm" onClick={onNext}>
+        <button type="button" className="hds-button hds-button--secondary hds-button--small cf-next" onClick={onNext}>
           <Icon name="question" />
           {t.nextToCheck}
           <span aria-hidden="true">→</span>
@@ -241,7 +241,6 @@ export default function App() {
         <TopBar lang={lang} onLang={setLang} assistant={assistant} />
         <main className="done">
           <div className="done__hero">
-            <img className="done__art" src="/illustrations/neighbours.webp" alt="" width="160" height="129" />
             <p className="t-label-xs accent">{t.review}</p>
             <h1 className="t-heading-lg">{t.nothingSent}</h1>
             <p className="t-body-lg muted">{t.doneIntro}</p>
@@ -274,10 +273,10 @@ export default function App() {
             </div>
           </fieldset>
           <div className="done__actions">
-            <button type="button" className="btn btn--primary t-label-md" disabled={!log.confidence} onClick={() => downloadLog(log)}>
+            <button type="button" className="hds-button hds-button--primary" disabled={!log.confidence} onClick={() => downloadLog(log)}>
               {t.saveResults}
             </button>
-            <button type="button" className="btn btn--secondary t-label-md" onClick={restart}>
+            <button type="button" className="hds-button hds-button--secondary" onClick={restart}>
               {t.startOver}
             </button>
           </div>
@@ -314,7 +313,7 @@ export default function App() {
             onVoiceUsed={() => setLog((l) => (l.voiceUsed ? l : { ...l, voiceUsed: true }))}
             after={
               lastReply && !busy ? (
-                <button type="button" className="btn btn--secondary t-label-sm mobile-only" onClick={() => setTab("form")}>
+                <button type="button" className="hds-button hds-button--secondary hds-button--small mobile-only" onClick={() => setTab("form")}>
                   {t.seeForm(toCheck)} <span aria-hidden="true">→</span>
                 </button>
               ) : null
@@ -324,7 +323,6 @@ export default function App() {
 
         <section className="form" aria-labelledby="form-title">
           <header className="form__head">
-            {assistant && <img className="form__art" src="/illustrations/apartment-building.webp" alt="" width="180" height="140" />}
             <p className="t-label-xs muted">{t.agency}</p>
             <h1 id="form-title" className="t-heading-lg">
               {t.formTitle}
@@ -339,7 +337,7 @@ export default function App() {
                     <p className="t-body-sm context__text">{lastReply.text}</p>
                     <button
                       type="button"
-                      className="btn btn--secondary btn--sm t-label-sm"
+                      className="hds-button hds-button--secondary hds-button--small"
                       onClick={() => {
                         setTab("chat");
                         setTimeout(() => chatInput.current?.focus(), 0);
@@ -390,12 +388,12 @@ export default function App() {
               </p>
               <div className="submitbar__actions">
                 {assistant && greens.length > 1 && (
-                  <button type="button" className="btn btn--secondary t-label-md" onClick={openReview}>
+                  <button type="button" className="hds-button hds-button--secondary" onClick={openReview}>
                     <Icon name="check" />
                     {t.reviewGreen(greens.length)}
                   </button>
                 )}
-                <button type="submit" className="btn btn--submit t-label-md" disabled={pending.length > 0}>
+                <button type="submit" className="hds-button hds-button--primary" disabled={pending.length > 0}>
                   {t.submit}
                 </button>
               </div>
@@ -409,28 +407,30 @@ export default function App() {
             <ul className="review__list">
               {FIELDS.filter((f) => reviewPicks.includes(f.id) || greens.includes(f)).map((f) => (
                 <li key={f.id}>
-                  <label className="review__item">
+                  <div className="hds-checkbox review__item">
                     <input
+                      id={`review-${f.id}`}
+                      className="hds-checkbox__input"
                       type="checkbox"
                       checked={reviewPicks.includes(f.id)}
                       onChange={(e) =>
                         setReviewPicks((p) => (e.target.checked ? [...p, f.id] : p.filter((id) => id !== f.id)))
                       }
                     />
-                    <span className="review__text">
+                    <label htmlFor={`review-${f.id}`} className="hds-checkbox__label review__text">
                       <span className="t-body-sm muted">{fieldText(t, f).label}</span>
                       <span className="t-label-md">{shown(f)}</span>
                       {fields[f.id].quote && <span className="t-quote-sm muted">“{fields[f.id].quote}”</span>}
-                    </span>
-                  </label>
+                    </label>
+                  </div>
                 </li>
               ))}
             </ul>
             <div className="review__actions">
-              <button type="button" className="btn btn--secondary t-label-md" onClick={() => reviewDialog.current?.close()}>
+              <button type="button" className="hds-button hds-button--secondary" onClick={() => reviewDialog.current?.close()}>
                 {t.cancel}
               </button>
-              <button type="button" className="btn btn--primary t-label-md" disabled={!reviewPicks.length} onClick={confirmReviewed}>
+              <button type="button" className="hds-button hds-button--primary" disabled={!reviewPicks.length} onClick={confirmReviewed}>
                 <Icon name="check" />
                 {t.confirmSelected(reviewPicks.length)}
               </button>
