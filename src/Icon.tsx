@@ -1,43 +1,25 @@
-// 16 px icons from the design system (1.5 px stroke). Colour follows `currentColor`.
-const PATHS: Record<string, React.ReactNode> = {
-  check: <path d="M3.5 8.5L6.5 11.5L12.5 4.5" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />,
-  question: (
-    <>
-      <path d="M6 6.2C6 5 6.9 4.2 8 4.2C9.1 4.2 10 5 10 6C10 7.4 8 7.6 8 9.2" strokeWidth="1.75" strokeLinecap="round" />
-      <circle cx="8" cy="11.9" r="1" fill="currentColor" stroke="none" />
-    </>
-  ),
-  dot: <circle cx="8" cy="8" r="3.5" fill="currentColor" stroke="none" />,
-  pencil: <path d="M10.5 3.5L12.5 5.5L6 12H4V10L10.5 3.5Z" strokeWidth="1.5" strokeLinejoin="round" />,
-  empty: <circle cx="8" cy="8" r="4.5" strokeWidth="1.5" strokeDasharray="2 2" />,
-  mic: (
-    <>
-      <rect x="5.75" y="2" width="4.5" height="7.5" rx="2.25" strokeWidth="1.5" />
-      <path d="M3.5 7.5C3.5 10 5.5 12 8 12C10.5 12 12.5 10 12.5 7.5M8 12V14" strokeWidth="1.5" strokeLinecap="round" />
-    </>
-  ),
-  send: <path d="M8 13V3M8 3L4 7M8 3L12 7" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />,
-  lock: (
-    <>
-      <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" strokeWidth="1.5" />
-      <path d="M5.5 7V5.5C5.5 4.1 6.6 3 8 3C9.4 3 10.5 4.1 10.5 5.5V7" strokeWidth="1.5" />
-    </>
-  ),
-  alert: (
-    <>
-      <path d="M8 2.5L14 13H2L8 2.5Z" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M8 6.5V9" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none" />
-    </>
-  ),
+// Icons from the Helsinki Design System (hds-core, MIT licence), drawn on a 24-unit grid.
+// Colour follows `currentColor`.
+const PATHS: Record<string, string> = {
+  check: "M21 7L10 18L4.5 12.5L6 11L10 15L19.5 5.5L21 7Z",
+  question:
+    "M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4ZM13 16V18H11V16H13ZM12.0437 5.75C14.0343 5.75 15.7173 7.29464 15.7173 9.42361C15.7173 10.7806 15.2461 11.489 14.161 12.306L13.9187 12.4844C13.1753 13.0295 12.9556 13.3359 12.9386 14.142L12.9375 14.25H10.9375C10.9375 12.6746 11.4591 11.8378 12.6143 10.9622L12.8618 10.7796C13.5685 10.2628 13.7173 10.0539 13.7173 9.42361C13.7173 8.43934 12.9662 7.75 12.0437 7.75C11.1907 7.75 10.4785 8.34077 10.3816 9.20835L10.3734 9.30587L8.37663 9.19182C8.49191 7.17347 10.1344 5.75 12.0437 5.75V5.75Z",
+  dot: "M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10Z",
+  pencil: "M16.75 3L4.5 15.25L4.5143 19.9857L9.25 20L21.5 7.75L16.75 3ZM6.5 16L16.75 5.75L18.75 7.75L8.5 18L6.50696 17.994L6.5 16Z",
+  empty: "M12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14ZM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z",
+  mic: "M7 11.5C7 14.2614 9.23858 16.5 12 16.5C14.6888 16.5 16.8818 14.3777 16.9954 11.7169L17 11.5H19C19 15.0261 16.3928 17.9433 13.001 18.429L13 21H16V23H8V21H11V18.4291C7.68518 17.955 5.11952 15.1585 5.00406 11.7407L5 11.5H7ZM12 1C13.6569 1 15 2.34315 15 4V11.5C15 13.1569 13.6569 14.5 12 14.5C10.3431 14.5 9 13.1569 9 11.5V4C9 2.34315 10.3431 1 12 1Z",
+  send: "M12 3.5L18.5 10L17 11.5L13 7.5V20H11V7.5L7 11.5L5.5 10L12 3.5Z",
+  lock: "M12 2C14.7146 2 16.924 4.16334 16.9981 6.86005L17 7V9H19V22H5V9H7V7C7 4.23858 9.23858 2 12 2V2ZM17 11H7V20H17V11ZM13 13V18H11V13H13ZM12 4C10.3808 4 9.06121 5.28279 9.00207 6.88753L9 7V9H15V7C15 5.34315 13.6569 4 12 4Z",
+  alert:
+    "M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4ZM13 16V18H11V16H13ZM13 6V14H11V6H13Z",
 };
 
 export type IconName = keyof typeof PATHS;
 
 export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
-      {PATHS[name]}
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={PATHS[name]} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
     </svg>
   );
 }

@@ -17,13 +17,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topbar { color: var(--cf-text-inverse); }
 /* Full-width blue band behind a centred bar. */
 .topbar__nav { background: var(--cf-brand-accent); box-shadow: 0 0 0 100vmax var(--cf-brand-accent); clip-path: inset(0 -100vmax); }
-/* The wave under the header echoes the Helsinki "koro" border (our own drawing). */
-.koro { height: 24px; background: var(--cf-brand-accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24' viewBox='0 0 80 24'%3E%3Cpath d='M0 0h80v12c-10 0-10 10-20 10S50 12 40 12s-10 10-20 10S10 12 0 12z'/%3E%3C/svg%3E") repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24' viewBox='0 0 80 24'%3E%3Cpath d='M0 0h80v12c-10 0-10 10-20 10S50 12 40 12s-10 10-20 10S10 12 0 12z'/%3E%3C/svg%3E") repeat-x; }
+/* Koro: the Helsinki wave border. "Pulse" shape from the Helsinki Design System (hds-react, MIT),
+   flipped so the wave hangs under the blue header. */
+.koro { height: 30px; background: var(--cf-brand-accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='20' viewBox='0 65 32 20'%3E%3Cpath transform='matrix(1 0 0 -1 0 85)' d='m0 10v75h32v-75c-8 0-8-10-16-10s-8 10-16 10z'/%3E%3C/svg%3E") repeat-x 0 0 / 48px 30px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='20' viewBox='0 65 32 20'%3E%3Cpath transform='matrix(1 0 0 -1 0 85)' d='m0 10v75h32v-75c-8 0-8-10-16-10s-8 10-16 10z'/%3E%3C/svg%3E") repeat-x 0 0 / 48px 30px; }
 .topbar__banner { background: var(--cf-brand-highlight); color: var(--cf-text-default); padding: 6px var(--cf-space-2xl); }
 .topbar__nav { display: flex; align-items: center; justify-content: space-between; gap: var(--cf-space-lg); padding: var(--cf-space-lg) var(--cf-space-2xl); max-width: 1440px; margin: 0 auto; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 /* A square speech bubble: the dialogue shape that runs through the Helsinki identity. */
-.brand__dot { width: 18px; height: 18px; background: var(--cf-brand-highlight); clip-path: polygon(0 0, 100% 0, 100% 75%, 45% 75%, 15% 100%, 20% 75%, 0 75%); flex: none; }
+.brand__dot { width: 18px; height: 18px; background: var(--cf-brand-highlight); clip-path: polygon(0 0, 100% 0, 100% 75%, 70% 75%, 62% 100%, 52% 75%, 0 75%); flex: none; }
 .brand__service { color: var(--cf-bus-medium-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar__right { display: flex; align-items: center; gap: var(--cf-space-lg); }
 .segmented { display: inline-flex; gap: 2px; padding: 3px; border: var(--cf-border-width) solid var(--cf-bus-medium-light); }
