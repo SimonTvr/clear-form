@@ -91,6 +91,11 @@ export const Chat = forwardRef<HTMLTextAreaElement, Props>(function Chat(
             {t.thinking}
           </li>
         )}
+        {messages.length === 1 && (
+          <li className="chat__art" aria-hidden="true">
+            <img src="/illustrations/moving-boxes.webp" alt="" width="116" height="200" />
+          </li>
+        )}
         {after && <li className="chat__after">{after}</li>}
       </ol>
 

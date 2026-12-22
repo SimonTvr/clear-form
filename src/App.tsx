@@ -241,6 +241,7 @@ export default function App() {
         <TopBar lang={lang} onLang={setLang} assistant={assistant} />
         <main className="done">
           <div className="done__hero">
+            <img className="done__art" src="/illustrations/neighbours.webp" alt="" width="160" height="129" />
             <p className="t-label-xs accent">{t.review}</p>
             <h1 className="t-heading-lg">{t.nothingSent}</h1>
             <p className="t-body-lg muted">{t.doneIntro}</p>
@@ -323,6 +324,7 @@ export default function App() {
 
         <section className="form" aria-labelledby="form-title">
           <header className="form__head">
+            {assistant && <img className="form__art" src="/illustrations/apartment-building.webp" alt="" width="180" height="140" />}
             <p className="t-label-xs muted">{t.agency}</p>
             <h1 id="form-title" className="t-heading-lg">
               {t.formTitle}

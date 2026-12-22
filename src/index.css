@@ -223,3 +223,17 @@ select.input:disabled { background-image: none; }
 
 /* On the blue user bubble, the green underline needs a lighter tone to stay visible. */
 .bubble--user .source--confident { text-decoration-color: #00d7a7; } /* HDS copper */
+
+/* Helsinki illustrations (private exploration, see public/illustrations/README.md). */
+.chat__art { list-style: none; display: flex; justify-content: center; margin-top: auto; padding-top: var(--cf-space-xl); }
+.chat__art img { width: 116px; height: auto; }
+.form__head { position: relative; }
+.form__art { position: absolute; top: var(--cf-space-xl); right: var(--cf-space-2xl); width: 180px; height: auto; }
+.done__hero { position: relative; padding-right: 200px; }
+.done__art { position: absolute; right: var(--cf-space-2xl); bottom: var(--cf-space-lg); width: 160px; height: auto; }
+@media (max-width: 1180px) { .form__art { width: 130px; } }
+@media (max-width: 900px) {
+  .form__art { display: none; }
+  .done__hero { padding-right: var(--cf-space-lg); padding-bottom: 150px; }
+  .done__art { width: 130px; bottom: var(--cf-space-md); }
+}
