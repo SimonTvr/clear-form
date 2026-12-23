@@ -12,6 +12,7 @@ export interface SessionLog {
   aiProposalsCorrected: number; // AI proposed something, the person changed it
   uncertainFlagsShown: number;
   bulkConfirmed: number; // answers confirmed through "Review the green answers"
+  startedManually: boolean; // chose "Fill in the form myself" before writing to the assistant
   confidence?: number; // 1-7, asked after submitting
   values: Record<string, string>;
 }
@@ -26,6 +27,7 @@ export function newLog(mode: SessionLog["mode"]): SessionLog {
     aiProposalsCorrected: 0,
     uncertainFlagsShown: 0,
     bulkConfirmed: 0,
+    startedManually: false,
     values: {},
   };
 }

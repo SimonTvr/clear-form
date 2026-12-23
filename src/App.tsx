@@ -118,8 +118,22 @@ export default function App({ lang, onLang, mode = MODE, task, onFinish }: AppPr
   const reviewDialog = useRef<HTMLDialogElement>(null);
   const [reviewPicks, setReviewPicks] = useState<string[]>([]);
   const nextIndex = useRef(0);
+  // Tests showed people skipping the conversation and typing in the fields. Until the first
+  // message, the form stays folded and points to the chat; filling it in by hand stays one click away.
+  const [manual, setManual] = useState(false);
 
   const assistant = mode === "assistant";
+  const startInChat = assistant && messages.length === 0 && !manual;
+
+  function focusChat() {
+    setTab("chat");
+    setTimeout(() => chatInput.current?.focus(), 0);
+  }
+
+  function fillMyself() {
+    setManual(true);
+    setLog((l) => ({ ...l, startedManually: true }));
+  }
   const t = STRINGS[lang];
   const shownMessages: ChatMessage[] = [{ role: "assistant", text: t.greeting }, ...messages];
   const sources: Source[] = FIELDS.flatMap((f) => {
@@ -343,7 +357,7 @@ export default function App({ lang, onLang, mode = MODE, task, onFinish }: AppPr
             <h1 id="form-title" className="t-heading-lg">
               {t.formTitle}
             </h1>
-            {assistant ? (
+            {startInChat ? null : assistant ? (
               <>
                 <Progress fields={fields} onNext={goToNextCheck} />
                 <Legend />
@@ -369,7 +383,26 @@ export default function App({ lang, onLang, mode = MODE, task, onFinish }: AppPr
             )}
           </header>
 
+          {startInChat && (
+            <div className="start">
+              <h2 className="t-heading-sm">{t.startTitle}</h2>
+              <p className="t-body-md">{t.startBody}</p>
+              <ul className="start__fields t-body-sm" aria-label={t.startFieldsLabel}>
+                {FIELDS.map((f) => <li key={f.id}>{fieldText(t, f).label}</li>)}
+              </ul>
+              <div className="start__actions">
+                <button type="button" className="hds-button hds-button--primary" onClick={focusChat}>
+                  <span className="desktop-only" aria-hidden="true">←</span> {t.startWriting}
+                </button>
+                <button type="button" className="link t-label-sm start__manual" onClick={fillMyself}>
+                  {t.fillMyself}
+                </button>
+              </div>
+            </div>
+          )}
+
           <form
+            hidden={startInChat}
             className="form__fields"
             onSubmit={(e) => {
               e.preventDefault();

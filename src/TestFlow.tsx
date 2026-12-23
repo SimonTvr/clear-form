@@ -96,6 +96,7 @@ function resultsData(state: TestState, lang: Lang) {
     aiProposalsCorrected: r.log.aiProposalsCorrected,
     uncertainFlagsShown: r.log.uncertainFlagsShown,
     bulkConfirmed: r.log.bulkConfirmed,
+    startedManually: r.log.startedManually,
     values: r.log.values,
   }));
   return { test: "clear-form", language: lang, finishedAt: new Date().toISOString(), runs, answers: state.answers };
