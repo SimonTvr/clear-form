@@ -2,6 +2,8 @@
 
 **Say it in your own words. Check every answer. Nothing is sent without you.**
 
+Live demo: https://clear-form.vercel.app · Self-guided user test: https://clear-form.vercel.app/?test · Case study: https://simontvr.github.io/portfolio/work/clear-form
+
 Clear Form is an AI assistant that helps people fill in a complicated administrative form.
 Instead of decoding the form, you explain your situation, by text or by voice, in English,
 French or Korean. The assistant fills in the fields, shows **where each answer came from**,
@@ -15,7 +17,7 @@ The form is fictional (a housing support application, 10 fields).
 | State | What you see | Why |
 |---|---|---|
 | ● Green | "Filled from what you said" + your exact words | You can check an answer against its source in one glance |
-| ? Orange | "Please check" + one clarifying question | The AI had to interpret. Example: "my wife" doesn't prove a legal marriage |
+| ? Yellow | "Please check" + one clarifying question | The AI had to interpret. Example: "my wife" doesn't prove a legal marriage |
 | ✓ Confirmed | Locked until you press "Change" | Your decision always wins over the AI |
 | ✎ Typed by you | Your own value; the AI won't overwrite it | You stay in control |
 
@@ -24,7 +26,7 @@ The form is fictional (a housing support application, 10 fields).
 - **The AI must show its source.** Each value comes with the exact words it was based on.
 - **The interface doesn't trust the AI blindly.** `src/merge.ts` checks that every quote really
   appears in what the person said, and that every value fits its field (date, number, allowed
-  options). If not, the field turns orange, whatever the model's confidence.
+  options). If not, the field turns yellow, whatever the model's confidence.
 - **Uncertainty is a feature.** The model is instructed to flag interpretations (legal status,
   approximate amounts, before or after tax, part-time household members, contradictions) and to
   ask one short question.
@@ -54,6 +56,8 @@ The API key lives only in the server environment and never reaches the browser.
 | `src/App.tsx`, `src/Chat.tsx`, `src/FieldCard.tsx` | Interface |
 | `src/useSpeech.ts` | Voice input (Web Speech API, Chrome / Edge) |
 | `src/session.ts` | Test session log (time, corrections, confidence) |
+| `src/TestFlow.tsx`, `src/testStrings.ts` | Self-guided user test (`?test`): two tasks, random order, scoring against an answer key |
+| `server/results.ts`, `api/results.ts` | Saves anonymous test results to private Vercel Blob storage |
 | `docs/user-test-protocol.md` | User test protocol: form only vs assistant |
 
 ## Run it locally
@@ -71,11 +75,23 @@ Open http://localhost:5173 (assistant) or http://localhost:5173/?mode=plain (for
 Import the repository in Vercel, add `ANTHROPIC_API_KEY` as an environment variable (and optionally
 `CLAUDE_MODEL`, default `claude-opus-5-5`), deploy.
 Set a monthly spend limit on the Anthropic Console: the demo is public.
+To collect self-guided test results, create a private Blob store linked to the project (it sets `BLOB_READ_WRITE_TOKEN`).
+
+The interface uses the [Helsinki Design System](https://hds.hel.fi/) (`hds-core`, MIT) for its components and colours. The city in the form is fictional.
 
 ## User tests
 
-See [docs/user-test-protocol.md](docs/user-test-protocol.md). Results will be added here once the
-sessions have been run.
+Four people took the self-guided test (form alone vs assistant, in French). Observations, not statistics:
+
+- Form alone: 5 wrong fields across 4 runs, all submitted with a confidence of 6 or 7 out of 7.
+- Two of the first three testers never wrote to the assistant. The form is now folded behind a
+  "Start in the conversation" panel until the first message; the next tester started in the chat.
+- Two testers were blocked by a number typed as "1 550". Numbers are now normalised and errors
+  appear under the field.
+- With the assistant and the chat: 0 wrong fields in 2 runs, but slower.
+
+Protocol: [docs/user-test-protocol.md](docs/user-test-protocol.md). Full story in the
+[case study](https://simontvr.github.io/portfolio/work/clear-form).
 
 ---
 
