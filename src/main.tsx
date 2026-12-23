@@ -9,10 +9,10 @@ import 'hds-core/lib/components/notification/notification.min.css'
 import 'hds-core/lib/components/tag/tag.min.css'
 import 'hds-core/lib/components/checkbox/checkbox.min.css'
 import './index.css'
-import App from './App.tsx'
+import Root from './Root.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )

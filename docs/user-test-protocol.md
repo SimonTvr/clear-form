@@ -56,6 +56,23 @@ From your notes: hesitations (where and why), hints given, quotes from the think
 |---|---|---|---|---|---|---|---|
 | P1 | | | | | | | |
 
+## Self-guided version (no moderator)
+
+When you can't sit with testers, send them `https://clear-form.vercel.app/?test`. The site walks
+them through the same protocol on its own:
+
+1. A welcome page explains the test and asks them to use only the fictional card.
+2. Two tasks, one per version, in one of the four orders above, drawn at random.
+   The card is shown before each task, then hidden behind "Show the card again"
+   (the number of times they reopen it is recorded).
+3. A confidence rating after each task, then the interview questions in writing, plus optional
+   questions about age, first language and what makes forms harder for them.
+4. A results page: time, wrong fields (checked against the answer keys below), confidence,
+   AI proposals kept or corrected, and their written answers. They copy it and send it back.
+
+What you lose without a moderator: think-aloud, hints and your observations. Ask testers to write
+down where they hesitated (the questions do), and treat their written answers as the qualitative part.
+
 ## Scenario card A
 
 > You are **Min-ji Park**, born on **12 March 1991**. You married **Sara** at the town hall in 2019.

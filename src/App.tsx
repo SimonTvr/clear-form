@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Chat, type Source } from "./Chat";
 import { FieldCard, formatDate } from "./FieldCard";
 import { Icon } from "./Icon";
@@ -20,7 +20,7 @@ const LANGS: { id: Lang; label: string }[] = [
   { id: "ko", label: "한국어" },
 ];
 
-function TopBar({ lang, onLang, assistant }: { lang: Lang; onLang: (l: Lang) => void; assistant: boolean }) {
+export function TopBar({ lang, onLang, assistant, modeLink = true }: { lang: Lang; onLang: (l: Lang) => void; assistant: boolean; modeLink?: boolean }) {
   const t = useT();
   return (
     <header className="topbar">
@@ -47,9 +47,11 @@ function TopBar({ lang, onLang, assistant }: { lang: Lang; onLang: (l: Lang) => 
               ))}
             </div>
           )}
-          <a className="t-label-sm link" href={assistant ? "?mode=plain" : "?"}>
-            {assistant ? t.formOnly : t.assistantVersion}
-          </a>
+          {modeLink && (
+            <a className="t-label-sm link" href={assistant ? "?mode=plain" : "?"}>
+              {assistant ? t.formOnly : t.assistantVersion}
+            </a>
+          )}
         </div>
       </div>
       <div className="koro" aria-hidden="true" />
@@ -96,15 +98,20 @@ function Legend() {
   );
 }
 
-export default function App() {
+interface AppProps {
+  lang: Lang;
+  onLang: (l: Lang) => void;
+  mode?: SessionLog["mode"];
+  task?: ReactNode; // guided test: the task banner shown above the form
+  onFinish?: (log: SessionLog) => void; // guided test: called after the confidence rating
+}
+
+export default function App({ lang, onLang, mode = MODE, task, onFinish }: AppProps) {
   const [fields, setFields] = useState<Record<string, FieldState>>(initialFields);
-  const [lang, setLang] = useState<Lang>("en");
-  // Screen readers pick their voice from <html lang>, so keep it in sync with the UI language.
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [log, setLog] = useState<SessionLog>(() => newLog(MODE));
+  const [log, setLog] = useState<SessionLog>(() => newLog(mode));
   const [done, setDone] = useState(false);
   const [tab, setTab] = useState<"chat" | "form">("chat"); // mobile only
   const chatInput = useRef<HTMLTextAreaElement>(null);
@@ -112,7 +119,7 @@ export default function App() {
   const [reviewPicks, setReviewPicks] = useState<string[]>([]);
   const nextIndex = useRef(0);
 
-  const assistant = MODE === "assistant";
+  const assistant = mode === "assistant";
   const t = STRINGS[lang];
   const shownMessages: ChatMessage[] = [{ role: "assistant", text: t.greeting }, ...messages];
   const sources: Source[] = FIELDS.flatMap((f) => {
@@ -230,7 +237,7 @@ export default function App() {
     setFields(initialFields());
     setMessages([]);
     setError(null);
-    setLog(newLog(MODE));
+    setLog(newLog(mode));
     setDone(false);
     setTab("chat");
   }
@@ -238,7 +245,7 @@ export default function App() {
   if (done) {
     return (
       <LangContext.Provider value={lang}>
-        <TopBar lang={lang} onLang={setLang} assistant={assistant} />
+        <TopBar lang={lang} onLang={onLang} assistant={assistant} modeLink={!onFinish} />
         <main className="done">
           <div className="done__hero">
             <p className="t-label-xs accent">{t.review}</p>
@@ -273,12 +280,20 @@ export default function App() {
             </div>
           </fieldset>
           <div className="done__actions">
-            <button type="button" className="hds-button hds-button--primary" disabled={!log.confidence} onClick={() => downloadLog(log)}>
-              {t.saveResults}
-            </button>
-            <button type="button" className="hds-button hds-button--secondary" onClick={restart}>
-              {t.startOver}
-            </button>
+            {onFinish ? (
+              <button type="button" className="hds-button hds-button--primary" disabled={!log.confidence} onClick={() => onFinish(log)}>
+                {t.continue}
+              </button>
+            ) : (
+              <>
+                <button type="button" className="hds-button hds-button--primary" disabled={!log.confidence} onClick={() => downloadLog(log)}>
+                  {t.saveResults}
+                </button>
+                <button type="button" className="hds-button hds-button--secondary" onClick={restart}>
+                  {t.startOver}
+                </button>
+              </>
+            )}
           </div>
         </main>
       </LangContext.Provider>
@@ -287,7 +302,8 @@ export default function App() {
 
   return (
     <LangContext.Provider value={lang}>
-      <TopBar lang={lang} onLang={setLang} assistant={assistant} />
+      <TopBar lang={lang} onLang={onLang} assistant={assistant} modeLink={!onFinish} />
+      {task && <div className="taskbar">{task}</div>}
 
       {assistant && (
         <div className="tabs" role="tablist" aria-label="View">
