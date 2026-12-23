@@ -261,7 +261,7 @@ export function TestFlow({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => vo
     const text = resultsText(state, lang);
     body = (
       <>
-        <h1 className="t-heading-lg">{s.resultsTitle}</h1>
+        <h1 className="t-heading-lg">{state.sent ? s.thanks : s.resultsTitle}</h1>
         <p className="t-body-lg">{state.sent ? s.sent : s.resultsIntro}</p>
         {!state.sent && (
           <div className="done__actions">
