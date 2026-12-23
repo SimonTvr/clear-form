@@ -227,3 +227,5 @@ select.hds-text-input__input:disabled { background-image: none; }
 .taskbar details { flex: 1 1 100%; }
 .taskbar summary { cursor: pointer; display: inline; }
 .taskbar .test-card { margin-top: var(--cf-space-sm); max-width: 720px; background: var(--cf-bg-surface); }
+.field__error { display: flex; align-items: center; gap: var(--cf-space-xs); color: var(--color-error, #b01038); margin: var(--cf-space-xs) 0 0; }
+.field__control .hds-text-input__input[aria-invalid="true"] { border-color: var(--color-error, #b01038); }

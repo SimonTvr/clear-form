@@ -17,7 +17,23 @@ export function quoteIsReal(quote: string | null, userText: string): boolean {
   return !!quote && normalize(userText).includes(normalize(quote));
 }
 
-export function valueIsValid(field: FieldDef, value: string): boolean {
+// People type numbers the way they write them: "1 550", "1,550", "1.550 €", "1550,50".
+// Turn that into plain digits ("1550", "1550.50") so it can be checked and stored.
+export function normalizeNumber(raw: string): string {
+  const s = raw.replace(/[\s\u00a0\u202f€$£₩]/g, "");
+  if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return s.replace(/[.,]/g, ""); // thousands separators
+  return s.replace(",", "."); // decimal comma
+}
+
+// The value as it will be checked and submitted.
+export function cleanValue(field: FieldDef, value: string): string {
+  if (field.kind === "number") return normalizeNumber(value);
+  if (field.kind === "select" || field.kind === "date") return value;
+  return value.trim();
+}
+
+export function valueIsValid(field: FieldDef, raw: string): boolean {
+  const value = cleanValue(field, raw);
   switch (field.kind) {
     case "select":
       return !!field.options?.some((o) => o.value === value);

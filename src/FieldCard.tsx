@@ -3,7 +3,7 @@ import { Icon } from "./Icon";
 import { StatusBadge } from "./StatusBadge";
 import type { FieldDef } from "./form";
 import { LangContext, fieldText, useT } from "./i18n";
-import { valueIsValid } from "./merge";
+import { cleanValue, valueIsValid } from "./merge";
 import type { FieldState, Lang } from "./types";
 
 interface Props {
@@ -92,6 +92,7 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
   const ft = fieldText(t, field);
   const inputRef = useRef<HTMLInputElement & HTMLSelectElement>(null);
   const [open, setOpen] = useState(false); // an empty field opened by the person to type in it
+  const [left, setLeft] = useState(false); // the person has left the box once: show format errors from then on
   const inputId = `field-${field.id}`;
   const statusId = `${inputId}-status`;
   const canConfirm = state.value !== "" && valueIsValid(field, state.value);
@@ -137,7 +138,9 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
   }
 
   const status = showAssistant ? state.status : "empty";
-  const describedBy = showAssistant ? statusId : undefined;
+  const errorId = `${inputId}-error`;
+  const showError = left && state.value !== "" && !valueIsValid(field, state.value) && field.kind !== "select";
+  const describedBy = [showAssistant ? statusId : "", showError ? errorId : ""].filter(Boolean).join(" ") || undefined;
   const common = {
     id: inputId,
     ref: inputRef,
@@ -186,7 +189,7 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
 
         <div className="field__control hds-text-input">
           {field.kind === "date" ? (
-            <div role="group" aria-labelledby={`${inputId}-label`}>
+            <div role="group" aria-labelledby={`${inputId}-label`} onBlur={() => setLeft(true)}>
               <DateInput id={inputId} value={state.value} disabled={false} describedBy={describedBy} onChange={onChange} />
             </div>
           ) : field.kind === "select" ? (
@@ -207,10 +210,23 @@ export function FieldCard({ field, state, showAssistant, onChange, onConfirm, on
                 type={field.kind === "number" ? "text" : field.kind}
                 inputMode={field.kind === "number" ? "decimal" : undefined}
                 onChange={(e) => onChange(e.target.value)}
+                aria-invalid={showError || undefined}
+                onBlur={(e) => {
+                  setLeft(true);
+                  // Show the cleaned value ("1 550 €" becomes "1550") so the person sees what will be sent.
+                  const cleaned = cleanValue(field, e.target.value);
+                  if (cleaned !== e.target.value && valueIsValid(field, cleaned)) onChange(cleaned);
+                }}
               />
             </div>
           )}
         </div>
+
+        {showError && (
+          <p className="field__error t-body-sm" id={errorId}>
+            <Icon name="alert" /> {t.invalid[field.kind as "number" | "email" | "date" | "text"]}
+          </p>
+        )}
 
         {showAssistant && state.status === "edited" && state.aiValue && state.aiValue !== state.value && (
           <p className="field__note t-body-sm">

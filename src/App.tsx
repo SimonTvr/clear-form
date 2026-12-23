@@ -4,7 +4,7 @@ import { FieldCard, formatDate } from "./FieldCard";
 import { Icon } from "./Icon";
 import { FIELDS } from "./form";
 import { LangContext, STRINGS, fieldText, useT } from "./i18n";
-import { emptyField, mergeProposals, valueIsValid, type Proposal } from "./merge";
+import { cleanValue, emptyField, mergeProposals, valueIsValid, type Proposal } from "./merge";
 import { downloadLog, newLog, type SessionLog } from "./session";
 import type { ChatMessage, FieldState, Lang } from "./types";
 
@@ -228,7 +228,7 @@ export default function App({ lang, onLang, mode = MODE, task, onFinish }: AppPr
       durationSeconds: Math.round((now.getTime() - Date.parse(l.startedAt)) / 1000),
       aiProposalsKept: kept,
       aiProposalsCorrected: corrected,
-      values: Object.fromEntries(FIELDS.map((f) => [f.id, fields[f.id].value])),
+      values: Object.fromEntries(FIELDS.map((f) => [f.id, cleanValue(f, fields[f.id].value)])),
     }));
     setDone(true);
   }
@@ -400,7 +400,7 @@ export default function App({ lang, onLang, mode = MODE, task, onFinish }: AppPr
                   ? t.allChecked
                   : assistant
                     ? t.pendingAssistant(pending.length, FIELDS.length)
-                    : t.pendingPlain(pending.length, FIELDS.length)}
+                    : t.pendingPlain(pending.length, FIELDS.length) + (pending.length <= 3 ? ` (${pending.map((f) => fieldText(t, f).label).join(", ")})` : "")}
               </p>
               <div className="submitbar__actions">
                 {assistant && greens.length > 1 && (
