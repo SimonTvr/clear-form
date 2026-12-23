@@ -42,6 +42,7 @@ interface TestState {
   taskIndex: 0 | 1;
   runs: Run[];
   answers: Answers;
+  sent?: boolean; // results already sent to /api/results
 }
 
 const STORAGE_KEY = "clear-form-test";
@@ -80,8 +81,8 @@ function wrongFields(values: Record<string, string>, scenario: ScenarioId): stri
   return FIELDS.map((f) => f.id).filter((id) => !isRight(values[id] ?? "", key[id]));
 }
 
-// The text the tester copies and sends back: a short readable header, then the data.
-function resultsText(state: TestState, lang: Lang): string {
+// Everything we keep from one tester: no name, no email.
+function resultsData(state: TestState, lang: Lang) {
   const runs = state.runs.map((r) => ({
     version: r.mode === "assistant" ? "assistant" : "form only",
     scenario: r.scenario,
@@ -97,11 +98,15 @@ function resultsText(state: TestState, lang: Lang): string {
     bulkConfirmed: r.log.bulkConfirmed,
     values: r.log.values,
   }));
+  return { test: "clear-form", language: lang, finishedAt: new Date().toISOString(), runs, answers: state.answers };
+}
+
+// The text a tester can copy if sending fails: a short readable header, then the data.
+function resultsText(state: TestState, lang: Lang): string {
   const summary = state.runs
     .map((r) => `${r.mode === "assistant" ? "Assistant" : "Form only"} (${r.scenario}): ${r.log.durationSeconds}s, ${r.wrongFields.length} wrong, confidence ${r.log.confidence}/7`)
     .join("\n");
-  const data = { test: "clear-form", language: lang, finishedAt: new Date().toISOString(), runs, answers: state.answers };
-  return `Clear Form test results\n${summary}\n\n${JSON.stringify(data, null, 2)}`;
+  return `Clear Form test results\n${summary}\n\n${JSON.stringify(resultsData(state, lang), null, 2)}`;
 }
 
 function ScenarioCard({ lang, scenario, title }: { lang: Lang; scenario: ScenarioId; title: string }) {
@@ -121,6 +126,7 @@ export function TestFlow({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => vo
   const [state, setState] = useState<TestState>(loadState);
   const [cardReopened, setCardReopened] = useState(0);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [sendStatus, setSendStatus] = useState<"idle" | "sending" | "failed">("idle");
   useEffect(() => { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }, [state]);
 
   const s = TEST_STRINGS[lang];
@@ -136,6 +142,22 @@ export function TestFlow({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => vo
     if (state.taskIndex === 0) update({ runs, step: "brief", taskIndex: 1 });
     else update({ runs, step: "questions" });
     window.scrollTo(0, 0);
+  }
+
+  async function sendResults() {
+    setSendStatus("sending");
+    try {
+      const res = await fetch("/api/results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(resultsData(state, lang)),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      update({ sent: true });
+      setSendStatus("idle");
+    } catch {
+      setSendStatus("failed");
+    }
   }
 
   async function copyResults(text: string) {
@@ -240,16 +262,28 @@ export function TestFlow({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => vo
     body = (
       <>
         <h1 className="t-heading-lg">{s.resultsTitle}</h1>
-        <p className="t-body-lg">{s.resultsIntro}</p>
-        <div className="done__actions">
-          <button type="button" className="hds-button hds-button--primary" onClick={() => copyResults(text)}>{s.copy}</button>
-          <button type="button" className="hds-button hds-button--secondary" onClick={() => downloadResults(text)}>{s.download}</button>
-        </div>
-        <p className="t-body-md" role="status">
-          {copyStatus === "copied" ? s.copied : copyStatus === "failed" ? s.copyFailed : ""}
-        </p>
-        <textarea className="test-textarea test-results t-body-sm" readOnly rows={10} value={text} onFocus={(e) => e.currentTarget.select()} aria-label={s.copy} />
-        <button type="button" className="link t-label-sm test-restart" onClick={() => { setState(freshState()); setCopyStatus("idle"); }}>{s.restartTest}</button>
+        <p className="t-body-lg">{state.sent ? s.sent : s.resultsIntro}</p>
+        {!state.sent && (
+          <div className="done__actions">
+            <button type="button" className="hds-button hds-button--primary" disabled={sendStatus === "sending"} onClick={sendResults}>
+              {sendStatus === "sending" ? s.sending : s.send}
+            </button>
+          </div>
+        )}
+        <p className="t-body-md" role="status">{sendStatus === "failed" ? s.sendFailed : ""}</p>
+        {sendStatus === "failed" && (
+          <>
+            <div className="done__actions">
+              <button type="button" className="hds-button hds-button--primary" onClick={() => copyResults(text)}>{s.copy}</button>
+              <button type="button" className="hds-button hds-button--secondary" onClick={() => downloadResults(text)}>{s.download}</button>
+            </div>
+            <p className="t-body-md" role="status">
+              {copyStatus === "copied" ? s.copied : copyStatus === "failed" ? s.copyFailed : ""}
+            </p>
+            <textarea className="test-textarea test-results t-body-sm" readOnly rows={10} value={text} onFocus={(e) => e.currentTarget.select()} aria-label={s.copy} />
+          </>
+        )}
+        <button type="button" className="link t-label-sm test-restart" onClick={() => { setState(freshState()); setCopyStatus("idle"); setSendStatus("idle"); }}>{s.restartTest}</button>
       </>
     );
   }
